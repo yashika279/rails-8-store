@@ -19,7 +19,7 @@
                 <%= truncate(product.description.to_plain_text, length: 80) %>
               </p>
 
-              <% avg_rating = product.reviews.average(:rating)&.round(1) || 0 %>
+              <% avg_rating = product.average_rating %>
 
               <div class="product-rating"
                   data-bs-toggle="popover"

@@ -4,6 +4,32 @@
   <% end %>
 </div>
 
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <%= form_with url: products_path,
+            method: :get,
+            local: true do %>
+
+    <% Array(params[:categories]).each do |category| %>
+      <%= hidden_field_tag "categories[]", category %>
+    <% end %>
+
+    <%= select_tag :sort,
+      options_for_select(
+        [
+          ["Recommended", ""],
+          ["Price: Low to High", "price_asc"],
+          ["Price: High to Low", "price_desc"],
+          ["Rating", "rating"],
+          ["Newest First", "newest"]
+        ],
+        params[:sort]
+      ),
+      onchange: "this.form.submit()",
+      class: "form-select" %>
+
+  <% end %>
+</div>
+
 <div class="container-fluid mt-4">
   <div class="row">
     <div class="col-lg-3 d-none d-lg-block">

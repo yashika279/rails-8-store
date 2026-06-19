@@ -9,6 +9,28 @@ class ProductsController < ApplicationController
       @products = @products.joins(:category)
                            .where(categories: { slug: params[:categories] })
     end
+
+    if params[:rating].present?
+      @products = @products.joins(:reviews)
+                           .group("products.id")
+                           .having("AVG(reviews.rating) >= ?", params[:rating].to_i)
+    end
+
+    case params[:sort]
+    when "price_asc"
+      @products = @products.order(price: :asc)
+
+    when "price_desc"
+      @products = @products.order(price: :desc)
+
+    when "rating"
+      @products = @products.joins(:reviews)
+                           .group("products.id")
+                           .order(Arel.sql("AVG(reviews.rating) DESC"))
+
+    when "newest"
+      @products = @products.order(created_at: :desc)
+    end
   end
 
   def show

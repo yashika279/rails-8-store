@@ -26,6 +26,25 @@
 
       <% end %>
 
+      <hr>
+
+      <h6>Customer Rating</h6>
+
+      <div class="form-check">
+        <%= radio_button_tag :rating, 4, params[:rating] == "4" %>
+        <label>4★ & Above</label>
+      </div>
+
+      <div class="form-check">
+        <%= radio_button_tag :rating, 3, params[:rating] == "3" %>
+        <label>3★ & Above</label>
+      </div>
+
+      <div class="form-check">
+        <%= radio_button_tag :rating, 2, params[:rating] == "2" %>
+        <label>2★ & Above</label>
+      </div>
+
       <%= submit_tag "Apply Filters",
                      class: "btn btn-primary w-100 mt-3" %>
 
