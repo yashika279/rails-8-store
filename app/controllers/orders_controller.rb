@@ -1,6 +1,10 @@
 class OrdersController < ApplicationController
   before_action :require_authentication
 
+  def index
+    @orders = Current.user.orders
+  end
+
   def new
     @cart = Current.user.cart
     @addresses = Current.user.addresses

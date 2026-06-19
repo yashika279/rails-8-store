@@ -3,7 +3,12 @@ class ProductsController < ApplicationController
   before_action :set_product, only: %i[ show edit update destroy ]
 
   def index
-    @products = Product.all
+    @products = Product.includes(:category)
+  
+    if params[:categories].present?
+      @products = @products.joins(:category)
+                           .where(categories: { slug: params[:categories] })
+    end
   end
 
   def show
