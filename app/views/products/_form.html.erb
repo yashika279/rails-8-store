@@ -1,28 +1,67 @@
 <%= form_with model: product do |form| %>
   <% if form.object.errors.any? %>
-    <p class="error"><%= form.object.errors.full_messages.first %></p>
+    <div class="alert alert-danger">
+      <ul class="mb-0">
+        <% form.object.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
   <% end %>
 
-  <div>
-    <%= form.label :title %>
-    <%= form.text_field :title %>
+  <div class="mb-3">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", required: true %>
   </div>
 
-   <div>
-    <%= form.label :description, style: "display: block" %>
+  <div class="mb-3">
+    <%= form.label :description, class: "form-label" %>
     <%= form.rich_textarea :description %>
   </div>
 
-  <div>
-    <%= form.label :inventory_count, style: "display: block" %>
-    <%= form.number_field :inventory_count %>
+  <div class="mb-3">
+    <%= form.label :category_id, "Category", class: "form-label" %>
+    <%= form.collection_select :category_id, Category.order(:name), :id, :name,
+                              { prompt: "Select category" },
+                              class: "form-select", required: true %>
   </div>
 
-   <div>
-    <%= form.label :featured_image, style: "display: block" %>
-    <%= form.file_field :featured_image, accept: "image/*" %>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <%= form.label :price, class: "form-label" %>
+      <%= form.number_field :price, class: "form-control", step: 0.01, min: 0, required: true %>
+    </div>
+    <div class="col-md-4 mb-3">
+      <%= form.label :discount_percentage, class: "form-label" %>
+      <%= form.number_field :discount_percentage, class: "form-control", step: 0.01, min: 0, max: 100 %>
+    </div>
+    <div class="col-md-4 mb-3">
+      <%= form.label :inventory_count, class: "form-label" %>
+      <%= form.number_field :inventory_count, class: "form-control", min: 0, required: true %>
+    </div>
   </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <%= form.label :sku, class: "form-label" %>
+      <%= form.text_field :sku, class: "form-control" %>
+    </div>
+    <div class="col-md-4 mb-3">
+      <%= form.label :brand, class: "form-label" %>
+      <%= form.text_field :brand, class: "form-control" %>
+    </div>
+    <div class="col-md-4 mb-3">
+      <%= form.label :availability_status, class: "form-label" %>
+      <%= form.text_field :availability_status, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :thumbnail, "Thumbnail URL", class: "form-label" %>
+    <%= form.url_field :thumbnail, class: "form-control" %>
+  </div>
+
   <div>
-    <%= form.submit %>
+    <%= form.submit class: "btn btn-primary" %>
   </div>
 <% end %>

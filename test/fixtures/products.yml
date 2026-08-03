@@ -1,5 +1,19 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-tshirt:
-  name: T-Shirt
+one:
+  title: Basic Tee
   inventory_count: 15
+  price: 499.00
+  discount_percentage: 10
+  category: one
+  sku: TEE-001
+  brand: StoreBrand
+  availability_status: in_stock
+
+two:
+  title: Classic Hoodie
+  inventory_count: 8
+  price: 999.00
+  discount_percentage: 0
+  category: two
+  sku: HOOD-001
+  brand: StoreBrand
+  availability_status: in_stock

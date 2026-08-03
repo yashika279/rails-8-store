@@ -109,14 +109,17 @@
             ₹<%= @cart.total_amount %>
           </h5>
 
-          <%= form_with url: orders_path do |f| %>
+          <p class="text-muted small mb-2">
+            Payment: Cash on Delivery (COD)
+          </p>
 
-            <%= hidden_field_tag :address_id,
-                                @default_address&.id %>
+          <%= form_with url: orders_path do |f| %>
+            <%= hidden_field_tag :address_id, @default_address&.id %>
 
             <%= f.submit "Place Order",
-                        class: "btn btn-danger w-100 mt-3" %>
-
+                         class: "btn btn-danger w-100 mt-3",
+                         disabled: @default_address.blank?,
+                         data: { turbo_confirm: "Place this order with Cash on Delivery?" } %>
           <% end %>
 
         </div>

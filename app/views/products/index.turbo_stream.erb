@@ -1,0 +1,10 @@
+<%= turbo_stream.append "products" do %>
+  <%= render @products %>
+<% end %>
+
+<%= turbo_stream.replace "pagination" do %>
+  <% if @products.next_page %>
+    <%= render "load_more",
+               products: @products %>
+  <% end %>
+<% end %>

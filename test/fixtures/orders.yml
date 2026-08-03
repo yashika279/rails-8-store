@@ -1,13 +1,23 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
   user: one
-  address: one
   total_amount: 9.99
-  status: MyString
+  status: confirmed
+  payment_method: cod
+  shipping_name: Test User
+  shipping_phone: "9999999999"
+  shipping_address_line_1: 123 Main St
+  shipping_city: Mumbai
+  shipping_state: MH
+  shipping_postal_code: "400001"
 
 two:
   user: two
-  address: two
-  total_amount: 9.99
-  status: MyString
+  total_amount: 19.99
+  status: pending
+  payment_method: cod
+  shipping_name: Other User
+  shipping_phone: "8888888888"
+  shipping_address_line_1: 456 Side St
+  shipping_city: Delhi
+  shipping_state: DL
+  shipping_postal_code: "110001"

@@ -1,12 +1,7 @@
-rating not visible on hover + index page 
-products (index page) have margin in left and right : needs tobe removed.
-changing qty is not updaitng summary in real time it refreshes the page
+# Known issues / backlog
+# (resolved items removed during production hardening)
 
-
-
-
-
-user profile : edit name, email and password 
-user profile : add addresses, ph no
-
-cart creation 
+# Future
+# - Online payment gateway (Razorpay/Stripe) alongside COD
+# - Admin order status management UI
+# - Customer product reviews from authenticated users

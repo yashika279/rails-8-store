@@ -32,7 +32,7 @@ gem "dartsass-rails"
 gem "rolify"
 gem "searchkick"
 gem "opensearch-ruby"
-
+gem "kaminari"
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

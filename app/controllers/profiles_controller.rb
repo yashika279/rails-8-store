@@ -11,10 +11,15 @@ class ProfilesController < ApplicationController
 
   def update
     @user = Current.user
+    attrs = user_params
 
-    if @user.update(user_params)
-      redirect_to profile_path,
-                  notice: "Profile updated successfully"
+    # Allow password update only when a new password is provided
+    if attrs[:password].blank?
+      attrs = attrs.except(:password, :password_confirmation)
+    end
+
+    if @user.update(attrs)
+      redirect_to profile_path, notice: "Profile updated successfully"
     else
       render :edit, status: :unprocessable_entity
     end
@@ -23,7 +28,12 @@ class ProfilesController < ApplicationController
   private
 
   def user_params
-    params.require(:user)
-          .permit(:email_address)
+    params.require(:user).permit(
+      :name,
+      :phone,
+      :email_address,
+      :password,
+      :password_confirmation
+    )
   end
 end

@@ -1,27 +1,25 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
   user: one
-  full_name: MyString
-  phone: MyString
-  address_line_1: MyString
-  address_line_2: MyString
-  city: MyString
-  state: MyString
-  postal_code: MyString
-  country: MyString
-  address_type: MyString
-  default: false
+  full_name: Test User
+  phone: "9999999999"
+  address_line_1: 123 Main St
+  address_line_2: Apt 1
+  city: Mumbai
+  state: MH
+  postal_code: "400001"
+  country: IN
+  address_type: home
+  default: true
 
 two:
   user: two
-  full_name: MyString
-  phone: MyString
-  address_line_1: MyString
-  address_line_2: MyString
-  city: MyString
-  state: MyString
-  postal_code: MyString
-  country: MyString
-  address_type: MyString
-  default: false
+  full_name: Other User
+  phone: "8888888888"
+  address_line_1: 456 Side St
+  address_line_2: ""
+  city: Delhi
+  state: DL
+  postal_code: "110001"
+  country: IN
+  address_type: home
+  default: true

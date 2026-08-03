@@ -1,3 +1,5 @@
 <%= turbo_stream.replace "cart_summary" do %>
-  <%= render "carts/summary", cart: @cart %>
+  <div class="card-body" id="cart_summary">
+    <%= render "carts/summary", cart: @cart %>
+  </div>
 <% end %>

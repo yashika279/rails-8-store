@@ -1,45 +1,73 @@
 class CartItemsController < ApplicationController
   before_action :require_authentication
+  before_action :set_cart_item, only: %i[ update destroy ]
 
   def create
-    cart = Current.user.cart
+    cart = Current.user.cart || Current.user.create_cart
     product = Product.find(params[:product_id])
 
-    cart_item = cart.cart_items.find_or_initialize_by(
-      product: product
-    )
+    if product.inventory_count.to_i <= 0
+      redirect_back fallback_location: products_path, alert: "This product is out of stock."
+      return
+    end
 
+    cart_item = cart.cart_items.find_or_initialize_by(product: product)
     cart_item.quantity ||= 0
     cart_item.quantity += 1
 
-    if cart_item.save
-      redirect_to cart_path,
-                  notice: "Product added to cart"
-    else
+    if cart_item.quantity > product.inventory_count
       redirect_back fallback_location: products_path,
-                    alert: "Unable to add product"
+                    alert: "Only #{product.inventory_count} available in stock."
+      return
+    end
+
+    if cart_item.save
+      redirect_to cart_path, notice: "Product added to cart"
+    else
+      redirect_back fallback_location: products_path, alert: "Unable to add product"
     end
   end
 
   def destroy
-    cart_item = CartItem.find(params[:id])
-    cart_item.destroy
+    @cart = @cart_item.cart
+    @cart_item.destroy
 
     respond_to do |format|
       format.turbo_stream
-      format.html { redirect_to cart_path}
+      format.html { redirect_to cart_path }
     end
   end
 
   def update
-    @cart_item = CartItem.find(params[:id])
-    @cart_item.update!(quantity: params[:cart_item][:quantity])
+    quantity = params.require(:cart_item).permit(:quantity)[:quantity].to_i
+    product = @cart_item.product
 
+    if quantity > product.inventory_count
+      respond_to do |format|
+        format.turbo_stream do
+          flash.now[:alert] = "Only #{product.inventory_count} available in stock."
+          @cart = @cart_item.cart
+          render :update, status: :unprocessable_entity
+        end
+        format.html do
+          redirect_to cart_path, alert: "Only #{product.inventory_count} available in stock."
+        end
+      end
+      return
+    end
+
+    @cart_item.update!(quantity: quantity)
     @cart = @cart_item.cart
 
     respond_to do |format|
       format.turbo_stream
       format.html { redirect_to cart_path }
     end
+  end
+
+  private
+
+  def set_cart_item
+    @cart_item = Current.user.cart.cart_items.find(params[:id])
   end
 end
