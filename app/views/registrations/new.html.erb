@@ -1,12 +1,46 @@
-<% if alert = flash[:alert] %>
-  <%= alert %>
-<% end %>
+<% content_for :title, "Create account" %>
 
-    Sign up
+<div class="auth-page">
+  <%= link_to root_path, class: "auth-logo" do %><span class="logo-text">my<strong>store</strong></span><% end %>
 
-<%= form_with model: @user, url: registrations_url, class: "contents" do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, value: params[:email_address], class: "block shadow rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
-  <%= form.password_field :password, required: true, placeholder: "Enter your password", maxlength: 72, class: "block shadow rounded-md border border-gray-400  px-3 py-2 mt-2 w-full" %>
-  <%= form.password_field :password_confirmation, required: true, placeholder: "Confirm your password", maxlength: 72, class: "block shadow rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
-  <%= form.submit "Sign up", class: "rounded-lg py-3 px-5 bg-blue-600 text-white inline-block cursor-pointer" %>
-<% end %>
+  <div class="auth-box">
+    <h1>Create Account</h1>
+
+    <% if @user.errors.any? %>
+      <div class="alert alert-danger small py-2">
+        <strong>There was a problem</strong>
+        <ul class="mb-0 ps-3">
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @user, url: registrations_url do |form| %>
+      <div class="mb-3">
+        <%= form.label :name, "Your name", class: "form-label fw-semibold small" %>
+        <%= form.text_field :name, autofocus: true, autocomplete: "name",
+                            placeholder: "First and last name", class: "form-control" %>
+      </div>
+      <div class="mb-3">
+        <%= form.label :email_address, "Email", class: "form-label fw-semibold small" %>
+        <%= form.email_field :email_address, required: true, autocomplete: "username", class: "form-control" %>
+      </div>
+      <div class="mb-3">
+        <%= form.label :password, class: "form-label fw-semibold small" %>
+        <%= form.password_field :password, required: true,
+                                maxlength: 72, autocomplete: "new-password", class: "form-control" %>
+      </div>
+      <div class="mb-3">
+        <%= form.label :password_confirmation, "Re-enter password", class: "form-label fw-semibold small" %>
+        <%= form.password_field :password_confirmation, required: true, maxlength: 72,
+                                autocomplete: "new-password", class: "form-control" %>
+      </div>
+      <%= form.submit "Create your account", class: "btn btn-amazon w-100" %>
+    <% end %>
+
+    <hr>
+    <p class="small mb-0">Already have an account? <%= link_to "Sign in", new_session_path %></p>
+  </div>
+</div>

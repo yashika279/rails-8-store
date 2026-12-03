@@ -1,82 +1,100 @@
+<% content_for :title, "Shopping Cart" %>
+
 <% if @cart.present? && @cart.cart_items.any? %>
-  <div class="row">
-    <div class="col-lg-8">
-      <% @cart.cart_items.includes(:product).each do |cart_item| %>
-        <div id="<%= dom_id(cart_item) %>">
-          <div class="card mb-3">
-            <div class="row g-0">
-              <div class="col-md-3 text-center p-3">
-                <% if cart_item.product.thumbnail.present? %>
-                  <%= image_tag cart_item.product.thumbnail, class: "img-fluid rounded" %>
-                <% end %>
+  <div id="cart_page" class="cart-layout">
+    <section class="panel cart-items">
+      <div class="d-flex justify-content-between align-items-end">
+        <h1 class="page-title mb-0">Shopping Cart</h1>
+        <span class="small text-muted d-none d-md-inline">Price</span>
+      </div>
+      <hr>
+
+      <% @cart.cart_items.includes(:product).order(:created_at).each do |cart_item| %>
+        <% product = cart_item.product %>
+        <div id="<%= dom_id(cart_item) %>" class="cart-item">
+          <%= link_to product_path(product), class: "cart-item-image" do %>
+            <% if product.thumbnail.present? %>
+              <%= image_tag product.thumbnail, alt: product.title %>
+            <% end %>
+          <% end %>
+
+          <div class="cart-item-body">
+            <%= link_to product.title, product_path(product), class: "cart-item-title" %>
+
+            <% if product.in_stock? %>
+              <div class="stock-in small">In stock</div>
+            <% else %>
+              <div class="stock-out small">Out of stock</div>
+            <% end %>
+            <div class="small text-muted">Eligible for FREE delivery · Cash on Delivery</div>
+
+            <% if product.discounted? %>
+              <div class="small mt-1">
+                <% if product.discount_percent.positive? %><span class="deal-pill"><%= product.discount_percent %>% off</span><% end %>
+                <span class="text-muted">M.R.P: <s><%= inr(product.price) %></s></span>
               </div>
+            <% end %>
 
-              <div class="col-md-9">
-                <div class="card-body">
-                  <h5 class="card-title"><%= cart_item.product.title %></h5>
+            <div class="cart-item-actions">
+              <%= form_with model: cart_item, local: false, class: "qty-form",
+                            data: { controller: "auto-submit" } do |f| %>
+                <% max_qty = [ [ product.inventory_count.to_i, 10 ].min, cart_item.quantity ].max %>
+                <%= f.label :quantity, "Qty:", for: dom_id(cart_item, :quantity) %>
+                <%= f.select :quantity, (1..max_qty).to_a, {},
+                             id: dom_id(cart_item, :quantity),
+                             class: "form-select form-select-sm",
+                             data: { action: "change->auto-submit#submit" } %>
+              <% end %>
 
-                  <p class="card-text text-muted">
-                    <%= truncate(cart_item.product.description.to_plain_text, length: 150) %>
-                  </p>
-
-                  <div class="mb-2">
-                    <span class="h5">₹<%= cart_item.product.discounted_price.round(2) %></span>
-
-                    <% if cart_item.product.discount_percentage.to_d.positive? %>
-                      <span class="text-decoration-line-through text-muted ms-2">
-                        ₹<%= cart_item.product.price %>
-                      </span>
-                      <span class="text-success ms-2">
-                        <%= cart_item.product.discount_percentage.to_i %>% OFF
-                      </span>
-                    <% end %>
-                  </div>
-
-                  <% if cart_item.product.in_stock? %>
-                    <p class="text-success fw-bold">In Stock (<%= cart_item.product.inventory_count %>)</p>
-                  <% else %>
-                    <p class="text-danger fw-bold">Out of Stock</p>
-                  <% end %>
-
-                  <div class="d-flex align-items-center mb-3">
-                    <label class="me-2">Qty</label>
-                    <%= form_with model: cart_item, local: false do |f| %>
-                      <%= f.number_field :quantity,
-                                        min: 1,
-                                        max: cart_item.product.inventory_count,
-                                        class: "form-control w-auto",
-                                        onchange: "this.form.requestSubmit()" %>
-                    <% end %>
-                  </div>
-
-                  <div class="d-flex gap-3">
-                    <%= button_to "Delete",
-                                  cart_item_path(cart_item),
-                                  method: :delete,
-                                  class: "btn btn-danger btn-sm" %>
-
-                    <%= button_to "Save for Later",
-                                  wishlists_path(cart_item_id: cart_item.id),
-                                  method: :post,
-                                  class: "btn btn-outline-secondary btn-sm" %>
-                  </div>
-                </div>
-              </div>
+              <span class="sep"></span>
+              <%= button_to "Delete", cart_item_path(cart_item), method: :delete, class: "link-button" %>
+              <span class="sep"></span>
+              <%= button_to "Save for later", wishlists_path(cart_item_id: cart_item.id), method: :post, class: "link-button" %>
             </div>
+          </div>
+
+          <div class="cart-item-price">
+            <div class="fw-bold"><%= inr(product.discounted_price) %></div>
+            <div class="small text-muted">Subtotal: <span id="<%= dom_id(cart_item, :subtotal) %>"><%= inr(cart_item.subtotal) %></span></div>
           </div>
         </div>
       <% end %>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card sticky-top">
-        <div class="card-body" id="cart_summary">
+      <div id="cart_subtotal_bottom" class="text-end">
+        <%= render "subtotal_line", cart: @cart %>
+      </div>
+    </section>
+
+    <aside class="cart-sidebar">
+      <div class="panel sticky-lg-top cart-summary-panel">
+        <div id="cart_summary">
           <%= render "summary", cart: @cart %>
         </div>
       </div>
-    </div>
+    </aside>
   </div>
 <% else %>
-  <p>Your Store Cart is empty</p>
-  <%= link_to "Continue shopping", products_path, class: "btn btn-primary" %>
+  <%= render "empty" %>
+<% end %>
+
+<% if @saved_items.any? %>
+  <section class="panel mt-3">
+    <h2 class="h5">Saved for later (<%= @saved_items.size %> <%= "item".pluralize(@saved_items.size) %>)</h2>
+    <hr>
+    <div class="saved-grid">
+      <% @saved_items.each do |saved| %>
+        <div id="<%= dom_id(saved) %>" class="saved-card">
+          <%= link_to product_path(saved.product), class: "saved-card-image" do %>
+            <%= image_tag saved.product.thumbnail, alt: saved.product.title if saved.product.thumbnail.present? %>
+          <% end %>
+          <%= link_to saved.product.title, product_path(saved.product), class: "saved-card-title" %>
+          <div class="fw-bold"><%= inr(saved.product.discounted_price) %></div>
+          <%= button_to "Move to cart", move_to_cart_wishlist_path(saved), method: :post,
+                        class: "btn btn-sm btn-light border rounded-pill w-100 mt-2" %>
+          <%= button_to "Delete", wishlist_path(saved), method: :delete,
+                        class: "link-button small mt-1" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
 <% end %>

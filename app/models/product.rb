@@ -53,7 +53,33 @@ class Product < ApplicationRecord
     inventory_count.to_i.positive?
   end
 
+  # Uses preloaded reviews when available (product listings use includes(:reviews))
+  # so cards don't fire one AVG query each.
   def average_rating
-    reviews.average(:rating).to_f.round(1)
+    if reviews.loaded?
+      return 0.0 if reviews.empty?
+
+      (reviews.sum { |r| r.rating.to_f } / reviews.size).round(1)
+    else
+      reviews.average(:rating).to_f.round(1)
+    end
+  end
+
+  def discounted?
+    discount_percentage.to_d.positive?
+  end
+
+  # Whole-number discount for badges ("12% off"); 0 for tiny discounts.
+  def discount_percent
+    discount_percentage.to_d.round.to_i
+  end
+
+  def savings
+    price.to_d - discounted_price
+  end
+
+  # All images for the gallery, thumbnail first, without duplicates.
+  def gallery_images
+    ([ thumbnail ] + product_images.map(&:image_url)).compact_blank.uniq
   end
 end

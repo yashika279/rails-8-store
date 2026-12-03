@@ -3,6 +3,13 @@ class WishlistsController < ApplicationController
   before_action :set_wishlist, only: %i[ destroy move_to_cart ]
 
   def create
+    if params[:product_id].present?
+      product = Product.find(params[:product_id])
+      current_user.wishlists.find_or_create_by!(product: product)
+      redirect_to wishlists_path, notice: "Added to your Wish List"
+      return
+    end
+
     cart_item = Current.user.cart.cart_items.find(params[:cart_item_id])
 
     wishlist = current_user.wishlists.find_or_initialize_by(product: cart_item.product)
@@ -15,7 +22,7 @@ class WishlistsController < ApplicationController
   end
 
   def index
-    @wishlists = current_user.wishlists.includes(:product)
+    @wishlists = current_user.wishlists.includes(product: :reviews).order(created_at: :desc)
   end
 
   def destroy

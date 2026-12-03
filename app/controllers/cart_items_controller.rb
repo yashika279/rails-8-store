@@ -11,9 +11,11 @@ class CartItemsController < ApplicationController
       return
     end
 
+    quantity = params.fetch(:quantity, 1).to_i.clamp(1, 100)
+
     cart_item = cart.cart_items.find_or_initialize_by(product: product)
     cart_item.quantity ||= 0
-    cart_item.quantity += 1
+    cart_item.quantity += quantity
 
     if cart_item.quantity > product.inventory_count
       redirect_back fallback_location: products_path,
@@ -22,7 +24,16 @@ class CartItemsController < ApplicationController
     end
 
     if cart_item.save
-      redirect_to cart_path, notice: "Product added to cart"
+      if params[:buy_now].present?
+        redirect_to new_order_path
+      else
+        @product = product
+        flash.now[:notice] = "Added to cart: #{product.title}"
+        respond_to do |format|
+          format.turbo_stream
+          format.html { redirect_to cart_path, notice: "Product added to cart" }
+        end
+      end
     else
       redirect_back fallback_location: products_path, alert: "Unable to add product"
     end

@@ -1,2 +1,12 @@
-<h3>Add a new Address</h3>
-<%= render "form", address: @address %>
+<% content_for :title, "Add a new address" %>
+
+<div class="narrow-page">
+  <nav class="breadcrumbs">
+    <%= link_to "Your Account", profile_path %> <i class="bi bi-chevron-right"></i>
+    <%= link_to "Your Addresses", addresses_path %> <i class="bi bi-chevron-right"></i> <span>New address</span>
+  </nav>
+  <h1 class="page-title">Add a new address</h1>
+  <div class="panel">
+    <%= render "form", address: @address %>
+  </div>
+</div>

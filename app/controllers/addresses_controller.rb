@@ -13,7 +13,7 @@ class AddressesController < ApplicationController
     @address = Current.user.addresses.build(address_params)
 
     if @address.save
-      redirect_to addresses_path,
+      redirect_to (params[:return_to] == "checkout" ? new_order_path : addresses_path),
                   notice: "Address added successfully"
     else
       render :new, status: :unprocessable_entity

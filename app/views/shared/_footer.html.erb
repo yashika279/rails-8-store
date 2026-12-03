@@ -1,0 +1,30 @@
+<footer class="site-footer">
+  <a href="#top" class="footer-back-to-top">Back to top</a>
+
+  <div class="footer-links">
+    <div>
+      <h6>Get to Know Us</h6>
+      <%= link_to "All Products", products_path %>
+      <%= link_to "New Arrivals", products_path(sort: "newest") %>
+      <%= link_to "Top Rated", products_path(sort: "rating") %>
+    </div>
+    <div>
+      <h6>Your Account</h6>
+      <%= link_to "Your Account", profile_path %>
+      <%= link_to "Your Orders", orders_path %>
+      <%= link_to "Your Wish List", wishlists_path %>
+      <%= link_to "Your Addresses", addresses_path %>
+    </div>
+    <div>
+      <h6>Let Us Help You</h6>
+      <%= link_to "Your Cart", cart_path %>
+      <span>Cash on Delivery available</span>
+      <span>Free delivery on every order</span>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="logo-text">my<strong>store</strong></span>
+    <div class="small mt-2">&copy; <%= Date.current.year %> MyStore</div>
+  </div>
+</footer>

@@ -1,0 +1,5 @@
+<%= turbo_stream.replace "nav_cart_count", partial: "shared/cart_count" %>
+<%= turbo_stream.update "flash", partial: "shared/flash" %>
+<%= turbo_stream.replace dom_id(@product, :add_to_cart),
+                         partial: "products/add_to_cart_button",
+                         locals: { product: @product, added: true } %>

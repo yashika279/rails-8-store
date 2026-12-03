@@ -1,70 +1,91 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container-fluid">
-    <%= link_to "MyStore", root_path, class: "navbar-brand" %>
+<% signed_in = authenticated? %>
+<% user = Current.user if signed_in %>
+<% delivery_address = user.addresses.find_by(default: true) || user.addresses.first if signed_in %>
 
-    <button class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+<header class="site-header">
+  <div class="header-main">
+    <%= link_to root_path, class: "header-logo header-box", aria: { label: "MyStore home" } do %>
+      <span class="logo-text">my<strong>store</strong></span>
+      <span class="logo-smile"></span>
+    <% end %>
 
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <%= link_to "Products", products_path, class: "nav-link" %>
-        </li>
-      </ul>
-
-      <div class="d-flex">
-        <%= form_with url: search_path, method: :get, local: true, class: "d-flex" do %>
-          <%= search_field_tag :query,
-                              params[:query],
-                              placeholder: "Search products...",
-                              class: "form-control me-2" %>
-
-          <%= submit_tag "Search", class: "btn btn-primary" %>
-        <% end %>
-
-        <% if authenticated? %>
-          <%= link_to cart_path(Current.user.cart),
-            class: "position-relative text-white text-decoration-none me-3" do %>
-
-            <i class="bi bi-cart3 fs-4"></i>
-
-            <% if Current.user.cart.present? && Current.user.cart.cart_items.any? %>
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                <%= Current.user.cart.cart_items.sum(:quantity) %>
-              </span>
-            <% end %>
-
+    <%= link_to (signed_in ? addresses_path : new_session_path), class: "header-box header-deliver d-none d-md-flex" do %>
+      <i class="bi bi-geo-alt"></i>
+      <span>
+        <span class="header-line-1">
+          <% if delivery_address %>
+            Deliver to <%= delivery_address.full_name.to_s.split.first %>
+          <% else %>
+            Hello
           <% end %>
-
-          <li class="nav-item">
-            <%= link_to wishlists_path, class: "position-relative text-white text-decoration-none me-3 mt-1" do %>
-              <i class="bi bi-heart fs-5"></i>
-              <% if authenticated? && current_user.wishlists.any? %>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                  <%= current_user.wishlists.count %>
-                </span>
-              <% end %>
-            <% end %>
-          </li>
-
-          <%= link_to profile_path do %>
-            <i class="bi bi-person-circle fs-4 ml-5"></i>
+        </span>
+        <span class="header-line-2">
+          <% if delivery_address %>
+            <%= delivery_address.city %> <%= delivery_address.postal_code %>
+          <% else %>
+            Select your address
           <% end %>
+        </span>
+      </span>
+    <% end %>
 
+    <%= form_with url: search_path, method: :get, local: true, class: "header-search", role: "search" do %>
+      <%= search_field_tag :query, params[:query],
+                           placeholder: "Search MyStore",
+                           class: "header-search-input",
+                           autocomplete: "off",
+                           aria: { label: "Search products" } %>
+      <button type="submit" class="header-search-btn" aria-label="Search">
+        <i class="bi bi-search"></i>
+      </button>
+    <% end %>
+
+    <div class="dropdown">
+      <a href="#" class="header-box header-account" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="header-line-1">Hello, <%= signed_in ? (user.name.presence&.split&.first || "there") : "sign in" %></span>
+        <span class="header-line-2">Account &amp; Lists <i class="bi bi-caret-down-fill small"></i></span>
+      </a>
+      <div class="dropdown-menu dropdown-menu-end account-menu shadow">
+        <% if signed_in %>
+          <div class="px-3 py-2 small text-muted border-bottom">Signed in as<br><strong class="text-dark"><%= user.email_address %></strong></div>
+          <%= link_to profile_path, class: "dropdown-item" do %><i class="bi bi-person me-2"></i>Your Account<% end %>
+          <%= link_to orders_path, class: "dropdown-item" do %><i class="bi bi-box-seam me-2"></i>Your Orders<% end %>
+          <%= link_to wishlists_path, class: "dropdown-item" do %><i class="bi bi-heart me-2"></i>Your Wish List<% end %>
+          <%= link_to addresses_path, class: "dropdown-item" do %><i class="bi bi-geo-alt me-2"></i>Your Addresses<% end %>
+          <% if user.has_role?(:admin) %>
+            <div class="dropdown-divider"></div>
+            <%= link_to new_product_path, class: "dropdown-item" do %><i class="bi bi-plus-square me-2"></i>Add a Product<% end %>
+          <% end %>
+          <div class="dropdown-divider"></div>
+          <%= button_to session_path, method: :delete, class: "dropdown-item" do %><i class="bi bi-box-arrow-right me-2"></i>Sign Out<% end %>
         <% else %>
-          <%= link_to "Login",
-                      new_session_path,
-                      class: "btn btn-outline-light me-2" %>
-
-          <%= link_to "Sign Up",
-                      new_registration_path,
-                      class: "btn btn-primary" %>
+          <div class="p-3 text-center">
+            <%= link_to "Sign in", new_session_path, class: "btn btn-amazon w-100 mb-2" %>
+            <div class="small">New customer? <%= link_to "Start here.", new_registration_path %></div>
+          </div>
         <% end %>
       </div>
     </div>
+
+    <%= link_to orders_path, class: "header-box header-orders d-none d-lg-flex" do %>
+      <span class="header-line-1">Returns</span>
+      <span class="header-line-2">&amp; Orders</span>
+    <% end %>
+
+    <%= link_to cart_path, class: "header-box header-cart", aria: { label: "Cart" } do %>
+      <span class="cart-icon-wrap">
+        <i class="bi bi-cart3"></i>
+        <%= render "shared/cart_count" %>
+      </span>
+      <span class="header-line-2 d-none d-sm-inline">Cart</span>
+    <% end %>
   </div>
-</nav>
+
+  <nav class="header-sub" aria-label="Categories">
+    <%= link_to products_path, class: "header-sub-link fw-bold" do %><i class="bi bi-list me-1"></i>All<% end %>
+    <% Category.order(:name).each do |category| %>
+      <%= link_to category.name, products_path(categories: [ category.slug ]),
+                  class: [ "header-sub-link", ("active" if Array(params[:categories]) == [ category.slug ]) ] %>
+    <% end %>
+  </nav>
+</header>

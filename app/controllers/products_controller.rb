@@ -3,34 +3,13 @@ class ProductsController < ApplicationController
   require_admin only: %i[ new create edit update destroy ]
   before_action :set_product, only: %i[ show edit update destroy ]
 
+  PER_PAGE = 20
+  FILTER_PARAMS = %w[query categories rating sort min_price max_price in_stock].freeze
+  # Price after discount, so filters and sorting match the price customers see.
+  DISCOUNTED_PRICE_SQL = "(products.price * (1 - COALESCE(products.discount_percentage, 0) / 100.0))".freeze
+
   def index
-    @products = Product.includes(:category, :reviews)
-
-    if params[:categories].present?
-      @products = @products.joins(:category)
-                           .where(categories: { slug: params[:categories] })
-    end
-
-    if params[:rating].present?
-      @products = @products.joins(:reviews)
-                           .group("products.id")
-                           .having("AVG(reviews.rating) >= ?", params[:rating].to_i)
-    end
-
-    case params[:sort]
-    when "price_asc"
-      @products = @products.order(price: :asc)
-    when "price_desc"
-      @products = @products.order(price: :desc)
-    when "rating"
-      @products = @products.joins(:reviews)
-                           .group("products.id")
-                           .order(Arel.sql("AVG(reviews.rating) DESC"))
-    when "newest"
-      @products = @products.order(created_at: :desc)
-    end
-
-    @products = @products.page(params[:page]).per(20)
+    @products = filtered(Product.includes(:category, :reviews)).page(params[:page]).per(PER_PAGE)
   end
 
   def show
@@ -68,16 +47,16 @@ class ProductsController < ApplicationController
   def search
     query = params[:query].to_s.strip
 
-    @products = if query.present?
-      begin
-        Product.search(query, page: params[:page], per_page: 20)
-      rescue StandardError
-        Product.includes(:category, :reviews)
-               .where("title LIKE ?", "%#{Product.sanitize_sql_like(query)}%")
-               .page(params[:page]).per(20)
-      end
+    @products = if query.blank?
+      filtered(Product.includes(:category, :reviews))
+        .page(params[:page]).per(PER_PAGE)
+    elsif searchkick_usable?
+      Product.search(query, page: params[:page], per_page: PER_PAGE)
     else
-      Product.includes(:category, :reviews).page(params[:page]).per(20)
+      like = "%#{Product.sanitize_sql_like(query)}%"
+      filtered(Product.includes(:category, :reviews)
+                      .where("products.title LIKE :q OR products.brand LIKE :q", q: like))
+        .page(params[:page]).per(PER_PAGE)
     end
 
     render :index
@@ -86,7 +65,53 @@ class ProductsController < ApplicationController
   private
 
   def set_product
-    @product = Product.find(params[:id])
+    @product = Product.includes(:reviews, :product_images, :category).find(params[:id])
+  end
+
+  # OpenSearch only handles the plain query; when filters or sorting are
+  # requested (or OpenSearch is unavailable) fall back to the database.
+  def searchkick_usable?
+    return false if ENV["OPENSEARCH_URL"].blank?
+    return false if (FILTER_PARAMS - %w[query]).any? { |key| params[key].present? }
+
+    true
+  end
+
+  def filtered(scope)
+    if params[:categories].present?
+      scope = scope.joins(:category).where(categories: { slug: params[:categories] })
+    end
+
+    if params[:min_price].present?
+      scope = scope.where("#{DISCOUNTED_PRICE_SQL} >= ?", params[:min_price].to_d)
+    end
+
+    if params[:max_price].present?
+      scope = scope.where("#{DISCOUNTED_PRICE_SQL} <= ?", params[:max_price].to_d)
+    end
+
+    scope = scope.where("products.inventory_count > 0") if params[:in_stock] == "1"
+
+    if params[:rating].present?
+      scope = scope.where(id: Review.group(:product_id)
+                                    .having("AVG(rating) >= ?", params[:rating].to_i)
+                                    .select(:product_id))
+    end
+
+    case params[:sort]
+    when "price_asc"
+      scope.order(Arel.sql("#{DISCOUNTED_PRICE_SQL} ASC"))
+    when "price_desc"
+      scope.order(Arel.sql("#{DISCOUNTED_PRICE_SQL} DESC"))
+    when "rating"
+      scope.order(Arel.sql("(SELECT AVG(reviews.rating) FROM reviews WHERE reviews.product_id = products.id) DESC"))
+    when "discount"
+      scope.order(Arel.sql("COALESCE(products.discount_percentage, 0) DESC"))
+    when "newest"
+      scope.order(created_at: :desc)
+    else
+      scope.order(:id)
+    end
   end
 
   def product_params

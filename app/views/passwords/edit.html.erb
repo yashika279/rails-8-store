@@ -1,9 +1,21 @@
-<h1>Update your password</h1>
+<% content_for :title, "Create new password" %>
 
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
+<div class="auth-page">
+  <%= link_to root_path, class: "auth-logo" do %><span class="logo-text">my<strong>store</strong></span><% end %>
 
-<%= form_with url: password_path(params[:token]), method: :put do |form| %>
-  <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: "Enter new password", maxlength: 72 %><br>
-  <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: "Repeat new password", maxlength: 72 %><br>
-  <%= form.submit "Save" %>
-<% end %>
+  <div class="auth-box">
+    <h1>Create new password</h1>
+
+    <%= form_with url: password_path(params[:token]), method: :put do |form| %>
+      <div class="mb-3">
+        <%= form.label :password, "New password", class: "form-label fw-semibold small" %>
+        <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72, class: "form-control" %>
+      </div>
+      <div class="mb-3">
+        <%= form.label :password_confirmation, "Password again", class: "form-label fw-semibold small" %>
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "form-control" %>
+      </div>
+      <%= form.submit "Save changes", class: "btn btn-amazon w-100" %>
+    <% end %>
+  </div>
+</div>

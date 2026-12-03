@@ -7,48 +7,62 @@
 </div>
 
 
-<% @addresses.each do |address|%>
-  <div class="card mb-3">
-    <div class="card-body">
+<div data-controller="address-selection">
+  <%= form_with url: orders_path, method: :post do %>
+    <%= hidden_field_tag :delivery_address_id, nil,
+          data: { address_selection_target: "input" } %>
 
-      <div class="d-flex justify-content-between">
-        <h5>
-          <%= address.address_type.titleize %>
+    <div class="row">
+      <% @addresses.each do |address| %>
+        <div class="col-md-6 mb-3">
+          <div
+            class="card h-100"
+            role="button"
+            tabindex="0"
+            data-address-selection-target="card"
+            data-address-id="<%= address.id %>"
+            data-action="click->address-selection#select keydown->address-selection#select"
+          >
+            <div class="card-body">
+              <h5>
+                <%= address.address_type.titleize %>
 
-          <% if address.default? %>
-            <span class="badge bg-success">
-              Default
-            </span>
-          <% end %>
-        </h5>
-      </div>
+                <% if address.default? %>
+                  <span class="badge bg-success">Default</span>
+                <% end %>
+              </h5>
 
-      <p class="fw-bold mb-1">
-        <%= address.full_name %>
-      </p>
+              <p class="fw-bold mb-1"><%= address.full_name %></p>
+              <p><%= address.phone %></p>
+              <p>
+                <%= address.address_line_1 %>,
+                <%= address.city %>,
+                <%= address.state %>,
+                <%= address.postal_code %>
+              </p>
 
-      <p>
-        <%= address.phone %>
-      </p>
+              <span
+                class="badge bg-primary d-none"
+                data-address-selection-target="indicator"
+              >
+                Deliver here
+              </span>
 
-      <p>
-        <%= address.address_line_1 %>,
-        <%= address.city %>,
-        <%= address.state %>,
-        <%= address.postal_code %>
-      </p>
+              <div class="mt-3">
+                <%= link_to "Edit", edit_address_path(address),
+                      class: "btn btn-outline-primary btn-sm" %>
 
-      <div class="mt-3">
-        <%= link_to "Edit",
-                    edit_address_path(address),
-                    class: "btn btn-outline-primary btn-sm" %>
-
-        <%= button_to "Delete",
-                      address_path(address),
+                <%= button_to "Delete", address_path(address),
                       method: :delete,
                       class: "btn btn-outline-danger btn-sm d-inline" %>
-      </div>
-
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
     </div>
+
+    <%= submit_tag "Deliver to this address",
+          class: "btn btn-primary mt-2" %>
+  <% end %>
 </div>
-<% end %>

@@ -13,14 +13,13 @@ class RegistrationsController < ApplicationController
       start_new_session_for @user
       redirect_to products_path, notice: 'User successfully signed up.'
     else
-      flash[:alert] = @user.errors.full_messages.join("\n")
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 
   private
 
   def user_params
-    params.require(:user).permit(:email_address, :password, :password_confirmation)
+    params.require(:user).permit(:name, :email_address, :password, :password_confirmation)
   end
 end

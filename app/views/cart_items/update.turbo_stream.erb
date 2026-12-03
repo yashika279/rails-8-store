@@ -1,5 +1,7 @@
-<%= turbo_stream.replace "cart_summary" do %>
-  <div class="card-body" id="cart_summary">
-    <%= render "carts/summary", cart: @cart %>
-  </div>
+<%= turbo_stream.update "cart_summary", partial: "carts/summary", locals: { cart: @cart } %>
+<%= turbo_stream.replace "nav_cart_count", partial: "shared/cart_count" %>
+<%= turbo_stream.update "flash", partial: "shared/flash" %>
+<% if @cart_item.errors.empty? && @cart_item.persisted? %>
+  <%= turbo_stream.update dom_id(@cart_item, :subtotal) do %><%= inr(@cart_item.subtotal) %><% end %>
 <% end %>
+<%= turbo_stream.update "cart_subtotal_bottom", partial: "carts/subtotal_line", locals: { cart: @cart } %>

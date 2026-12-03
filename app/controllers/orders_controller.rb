@@ -2,7 +2,7 @@ class OrdersController < ApplicationController
   before_action :require_authentication
 
   def index
-    @orders = Current.user.orders.order(created_at: :desc)
+    @orders = Current.user.orders.includes(order_items: :product).order(created_at: :desc)
   end
 
   def new
@@ -25,7 +25,10 @@ class OrdersController < ApplicationController
       return
     end
 
-    address = current_user.addresses.find_by(id: params[:address_id])
+    address = current_user.addresses.find_by(id: params[:address_id]) || current_user.addresses.find(
+      params.require(:delivery_address_id)
+    )
+
     unless address
       redirect_to new_order_path, alert: "Please select a delivery address."
       return

@@ -1,59 +1,77 @@
-<div class="mb-4">
-  <% if authenticated? && current_user.has_role?(:admin) %>
-    <%= link_to "New Product", new_product_path, class: "btn btn-primary" %>
-  <% end %>
-</div>
+<% content_for :title, params[:query].present? ? "Results for \"#{params[:query]}\"" : "Shop" %>
+<% total = @products.total_count %>
+<% selected_categories = Array(params[:categories]) %>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <%= form_with url: products_path,
-            method: :get,
-            local: true do %>
+<div class="results-bar">
+  <div class="results-summary">
+    <% if total.zero? %>
+      No results
+    <% else %>
+      <%= pluralize(number_with_delimiter(total), "result") %>
+    <% end %>
+    <% if params[:query].present? %>
+      for <span class="results-query">"<%= params[:query] %>"</span>
+    <% elsif selected_categories.one? %>
+      in <span class="results-query"><%= selected_categories.first.titleize %></span>
+    <% end %>
+  </div>
 
-    <% Array(params[:categories]).each do |category| %>
-      <%= hidden_field_tag "categories[]", category %>
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-light btn-sm border d-lg-none" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#filtersPanel" aria-controls="filtersPanel">
+      <i class="bi bi-funnel"></i> Filters
+    </button>
+
+    <% if authenticated? && current_user.has_role?(:admin) %>
+      <%= link_to new_product_path, class: "btn btn-sm btn-outline-dark" do %>
+        <i class="bi bi-plus-lg"></i> New Product
+      <% end %>
     <% end %>
 
-    <%= select_tag :sort,
-      options_for_select(
-        [
-          ["Recommended", ""],
-          ["Price: Low to High", "price_asc"],
-          ["Price: High to Low", "price_desc"],
-          ["Rating", "rating"],
-          ["Newest First", "newest"]
-        ],
-        params[:sort]
-      ),
-      onchange: "this.form.submit()",
-      class: "form-select" %>
-
-  <% end %>
+    <%= form_with url: request.path, method: :get, local: true, class: "sort-form",
+                  data: { controller: "auto-submit" } do %>
+      <% current_filters.except("sort").each do |key, value| %>
+        <% Array(value).each do |v| %>
+          <%= hidden_field_tag(value.is_a?(Array) ? "#{key}[]" : key, v, id: nil) %>
+        <% end %>
+      <% end %>
+      <label for="sort" class="small text-nowrap d-none d-sm-inline">Sort by:</label>
+      <%= select_tag :sort, options_for_select(ProductsHelper::SORT_OPTIONS, params[:sort]),
+                     class: "form-select form-select-sm sort-select",
+                     data: { action: "change->auto-submit#submit" } %>
+    <% end %>
+  </div>
 </div>
 
-<div class="container-fluid mt-4">
-  <div class="row">
-    <div class="col-lg-3 d-none d-lg-block">
-      <div class="card filters-sidebar">
-        <div class="card-body">
-          <%= render "filters" %>
-        </div>
-      </div>
+<div class="catalog">
+  <aside class="offcanvas-lg offcanvas-start catalog-filters" tabindex="-1" id="filtersPanel" aria-labelledby="filtersPanelLabel">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title" id="filtersPanelLabel">Filters</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filtersPanel" aria-label="Close"></button>
     </div>
+    <div class="offcanvas-body">
+      <%= render "filters" %>
+    </div>
+  </aside>
 
-    <div class="col-lg-9">
-      <div class="row">
-        <% @products.each do |product| %>
-          <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
-            <%= render product%>
-          </div>
-        <% end %>
+  <section class="catalog-results">
+    <% if @products.any? %>
+      <div id="products" class="product-grid">
+        <%= render @products %>
       </div>
-       <div id="pagination">
+
+      <div id="pagination">
         <% if @products.next_page %>
-          <%= render "load_more",
-                     products: @products %>
+          <%= render "load_more", products: @products %>
         <% end %>
       </div>
-    </div>
-  </div>
+    <% else %>
+      <div class="empty-state">
+        <i class="bi bi-search"></i>
+        <h4>No results found</h4>
+        <p class="text-muted">Try checking your spelling, using more general terms, or clearing some filters.</p>
+        <%= link_to "Clear all filters", products_path, class: "btn btn-amazon" %>
+      </div>
+    <% end %>
+  </section>
 </div>

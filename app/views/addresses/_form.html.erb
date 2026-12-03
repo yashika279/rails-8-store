@@ -1,43 +1,56 @@
 <%= form_with model: address do |f| %>
+  <%= hidden_field_tag :return_to, params[:return_to] if params[:return_to].present? %>
+
+  <% if address.errors.any? %>
+    <div class="alert alert-danger small">
+      <strong>Please fix the following:</strong>
+      <ul class="mb-0 ps-3">
+        <% address.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
 
   <div class="mb-3">
-    <%= f.label :full_name %>
+    <%= f.label :full_name, "Full name (First and Last name)", class: "form-label fw-semibold small" %>
     <%= f.text_field :full_name,
                      class: "form-control" %>
   </div>
 
   <div class="mb-3">
-    <%= f.label :phone %>
+    <%= f.label :phone, "Mobile number", class: "form-label fw-semibold small" %>
     <%= f.text_field :phone,
                      class: "form-control" %>
   </div>
 
   <div class="mb-3">
-    <%= f.label :address_line_1 %>
+    <%= f.label :address_line_1, "Flat, House no., Building, Company, Apartment", class: "form-label fw-semibold small" %>
     <%= f.text_field :address_line_1,
                      class: "form-control" %>
   </div>
 
   <div class="mb-3">
-    <%= f.label :address_line_2 %>
+    <%= f.label :address_line_2, "Area, Street, Sector, Village", class: "form-label fw-semibold small" %>
     <%= f.text_field :address_line_2,
                      class: "form-control" %>
   </div>
 
   <div class="row">
     <div class="col-md-4">
+      <%= f.label :city, "Town/City", class: "form-label fw-semibold small" %>
       <%= f.text_field :city,
                        placeholder: "City",
                        class: "form-control" %>
     </div>
 
     <div class="col-md-4">
+      <%= f.label :state, "State", class: "form-label fw-semibold small" %>
       <%= f.text_field :state,
                        placeholder: "State",
                        class: "form-control" %>
     </div>
 
     <div class="col-md-4">
+      <%= f.label :postal_code, "Pincode", class: "form-label fw-semibold small" %>
       <%= f.text_field :postal_code,
                        placeholder: "Postal Code",
                        class: "form-control" %>
@@ -45,6 +58,7 @@
   </div>
 
   <div class="mt-3">
+    <%= f.label :address_type, "Address type", class: "form-label fw-semibold small" %>
     <%= f.select :address_type,
                  Address.address_types.keys.map { |t| [t.titleize, t] },
                  {},
@@ -61,7 +75,7 @@
   </div>
 
   <div class="mt-4">
-    <%= f.submit class: "btn btn-primary" %>
+    <%= f.submit (address.persisted? ? "Save address" : "Add address"), class: "btn btn-amazon rounded-pill px-4" %>
   </div>
 
 <% end %>
