@@ -1050,6 +1050,64 @@ a:hover { text-decoration: underline; }
   p { margin: 0; color: var(--muted); font-size: 0.85rem; }
 }
 
+.address-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+}
+
+.address-card {
+  background: #fff;
+  border: 1px solid #d5d9d9;
+  border-radius: 8px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.875rem;
+  overflow: hidden;
+
+  &.is-default { border-color: #e77600; }
+}
+
+.address-card-default {
+  border-bottom: 1px solid #d5d9d9;
+  padding: 0.4rem 1.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+
+  .logo-text { font-size: 0.85rem; color: #0f1111; strong { color: #e77600; } }
+}
+
+.address-card-body {
+  padding: 1rem 1.25rem;
+  flex: 1;
+  line-height: 1.55;
+}
+
+.address-card-actions {
+  padding: 0 1.25rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  form { margin: 0; }
+  a, .link-button { font-size: 0.85rem; }
+  .sep { color: #ddd; }
+}
+
+.address-card-add {
+  border: 2px dashed #c7c7c7;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #555;
+  font-size: 1.4rem;
+  font-weight: 700;
+
+  i { font-size: 3rem; color: #c7c7c7; }
+  &:hover { text-decoration: none; color: #0f1111; background: #fafafa; }
+}
+
 .auth-page {
   max-width: 360px;
   margin: 0 auto;

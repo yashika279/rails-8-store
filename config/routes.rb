@@ -26,7 +26,11 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :addresses
+  resources :addresses do
+    member do
+      patch :make_default
+    end
+  end
 
   resources :orders, only: [:new, :create, :index, :show]
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
