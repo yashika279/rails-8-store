@@ -9,7 +9,13 @@
     <% else %>
       <%= pluralize(number_with_delimiter(total), "result") %>
     <% end %>
-    <% if params[:query].present? %>
+    <% if @corrected_query %>
+      for <span class="results-query">"<%= @corrected_query %>"</span>
+      <div class="small text-muted">
+        Showing results for <strong class="fst-italic"><%= @corrected_query %></strong>.
+        Search instead for <%= link_to params[:query], search_path(query: params[:query], exact: 1) %>
+      </div>
+    <% elsif params[:query].present? %>
       for <span class="results-query">"<%= params[:query] %>"</span>
     <% elsif selected_categories.one? %>
       in <span class="results-query"><%= selected_categories.first.titleize %></span>

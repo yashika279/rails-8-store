@@ -53,10 +53,17 @@ class ProductsController < ApplicationController
     elsif searchkick_usable?
       Product.search(query, page: params[:page], per_page: PER_PAGE)
     else
-      like = "%#{Product.sanitize_sql_like(query)}%"
-      filtered(Product.includes(:category, :reviews)
-                      .where("products.title LIKE :q OR products.brand LIKE :q", q: like))
-        .page(params[:page]).per(PER_PAGE)
+      results = database_search(query)
+
+      # Nothing found: retry with spelling fixed ("maskara" -> "mascara"),
+      # unless the user clicked "Search instead for ...".
+      if results.total_count.zero? && params[:exact].blank? &&
+         (suggestion = Product.spelling_suggestion(query))
+        @corrected_query = suggestion
+        results = database_search(suggestion)
+      end
+
+      results
     end
 
     render :index
@@ -75,6 +82,12 @@ class ProductsController < ApplicationController
     return false if (FILTER_PARAMS - %w[query]).any? { |key| params[key].present? }
 
     true
+  end
+
+  def database_search(query)
+    scope = Product.includes(:category, :reviews).keyword_search(query)
+    scope = scope.order(Arel.sql("#{Product.search_relevance_sql(query)} DESC")) if params[:sort].blank?
+    filtered(scope).page(params[:page]).per(PER_PAGE)
   end
 
   def filtered(scope)
@@ -110,7 +123,7 @@ class ProductsController < ApplicationController
     when "newest"
       scope.order(created_at: :desc)
     else
-      scope.order(:id)
+      scope.order(:id) # tie-breaker after any relevance ordering
     end
   end
 

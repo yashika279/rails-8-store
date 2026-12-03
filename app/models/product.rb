@@ -43,6 +43,81 @@ class Product < ApplicationRecord
     }
   end
 
+  # Extra words a search term should also match (singular, lowercase).
+  SEARCH_SYNONYMS = {
+    "perfume" => %w[fragrance scent cologne],
+    "scent" => %w[fragrance perfume],
+    "cologne" => %w[fragrance],
+    "mobile" => %w[smartphone phone],
+    "cellphone" => %w[smartphone phone],
+    "notebook" => %w[laptop],
+    "sneaker" => %w[shoe],
+    "spec" => %w[sunglass glass],
+    "makeup" => %w[beauty],
+    "cosmetic" => %w[beauty],
+    "bike" => %w[motorcycle],
+    "sofa" => %w[couch furniture],
+    "couch" => %w[sofa furniture]
+  }.freeze
+
+  # Database search used when OpenSearch isn't configured. Every word in the
+  # query must match the title, brand, category or description (any order,
+  # case-insensitive; "shoes" also matches "shoe").
+  def self.keyword_search(query)
+    terms = search_terms(query)
+    return none if terms.empty?
+
+    terms.reduce(all) do |scope, term|
+      words = [ term, *SEARCH_SYNONYMS.fetch(term, []) ]
+      clause = words.map.with_index { |_, i| <<~SQL.squish }.join(" OR ")
+        products.title LIKE :q#{i}
+        OR products.brand LIKE :q#{i}
+        OR products.category_id IN (SELECT id FROM categories WHERE name LIKE :q#{i} OR slug LIKE :q#{i})
+        OR products.id IN (
+          SELECT record_id FROM action_text_rich_texts
+          WHERE record_type = 'Product' AND name = 'description' AND body LIKE :q#{i}
+        )
+      SQL
+      binds = words.each_with_index.to_h { |word, i| [ :"q#{i}", "%#{sanitize_sql_like(word)}%" ] }
+      scope.where(clause, binds)
+    end
+  end
+
+  # SQL that ranks title matches above brand/category/description matches.
+  def self.search_relevance_sql(query)
+    terms = search_terms(query)
+    return "0" if terms.empty?
+
+    cases = terms.map do |term|
+      like = connection.quote("%#{sanitize_sql_like(term)}%")
+      "(CASE WHEN products.title LIKE #{like} THEN 2 WHEN products.brand LIKE #{like} THEN 1 ELSE 0 END)"
+    end
+    "(#{cases.join(' + ')})"
+  end
+
+  def self.search_terms(query)
+    query.to_s.downcase.scan(/[[:alnum:]]+/).uniq.first(8).map do |term|
+      term.length > 3 ? term.singularize : term
+    end
+  end
+
+  # "maskara" -> "mascara". Returns nil when every word is already known.
+  def self.spelling_suggestion(query)
+    words = query.to_s.downcase.scan(/[[:alnum:]]+/)
+    return if words.empty?
+
+    dictionary = (pluck(:title, :brand).flatten + Category.pluck(:name))
+                   .compact.flat_map { |text| text.downcase.scan(/[[:alpha:]]{3,}/) }.uniq
+    checker = DidYouMean::SpellChecker.new(dictionary: dictionary)
+
+    corrected = words.map do |word|
+      next word if word.length < 4 || dictionary.include?(word) || dictionary.include?(word.singularize)
+
+      checker.correct(word).first || word
+    end
+    corrected.join(" ") unless corrected == words
+  end
+
   def discounted_price
     return price.to_d if discount_percentage.blank?
 
