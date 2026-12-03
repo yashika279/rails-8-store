@@ -29,12 +29,14 @@
       </span>
     <% end %>
 
-    <%= form_with url: search_path, method: :get, local: true, class: "header-search", role: "search" do %>
+    <%= form_with url: search_path, method: :get, local: true, class: "header-search", role: "search",
+                  data: { controller: "search-clear", action: "submit->search-clear#submit" } do %>
       <%= search_field_tag :query, params[:query],
                            placeholder: "Search MyStore",
                            class: "header-search-input",
                            autocomplete: "off",
-                           aria: { label: "Search products" } %>
+                           aria: { label: "Search products" },
+                           data: { search_clear_target: "input", action: "search->search-clear#clear" } %>
       <button type="submit" class="header-search-btn" aria-label="Search">
         <i class="bi bi-search"></i>
       </button>
