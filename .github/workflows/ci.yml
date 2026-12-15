@@ -36,6 +36,9 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Install libvips (Active Storage image processing, as in the production Dockerfile)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
       - name: Scan for security vulnerabilities in JavaScript dependencies
         run: bin/importmap audit
 
@@ -92,6 +95,9 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Install libvips (Active Storage image processing, as in the production Dockerfile)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
+
       - name: Run tests
         env:
           RAILS_ENV: test
@@ -128,6 +134,9 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+
+      - name: Install libvips (Active Storage image processing, as in the production Dockerfile)
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libvips
 
       - name: Run System Tests
         env:
