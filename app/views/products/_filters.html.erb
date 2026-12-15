@@ -1,54 +1,77 @@
-<div class="card sticky-top">
-  <div class="card-body">
+<% selected_categories = Array(params[:categories]) %>
 
-    <h5>Filters</h5>
+<div class="filters">
+  <% if filters_active? %>
+    <%= link_to listing_url(categories: nil, rating: nil, min_price: nil, max_price: nil, in_stock: nil),
+                class: "filter-clear" do %>
+      <i class="bi bi-x-circle"></i> Clear all filters
+    <% end %>
+  <% end %>
 
-    <%= form_with url: products_path,
-                  method: :get,
-                  local: true do %>
-
-      <h6 class="mt-3">Categories</h6>
-
-      <% Category.order(:slug).each do |category| %>
-
-        <div class="form-check">
-
-          <%= check_box_tag "categories[]",
-                            category.slug,
-                            Array(params[:categories]).include?(category.slug),
-                            class: "form-check-input" %>
-
-          <%= label_tag nil,
-                        category.slug.titleize,
-                        class: "form-check-label" %>
-
-        </div>
-
+  <div class="filter-group">
+    <h6>Customer Reviews</h6>
+    <% [ 4, 3, 2, 1 ].each do |stars| %>
+      <% active = params[:rating].to_s == stars.to_s %>
+      <%= link_to listing_url(rating: (active ? nil : stars)), class: [ "filter-rating", ("active" if active) ] do %>
+        <%= star_rating(stars) %> <span>&amp; Up</span>
       <% end %>
+    <% end %>
+  </div>
 
-      <hr>
-
-      <h6>Customer Rating</h6>
-
-      <div class="form-check">
-        <%= radio_button_tag :rating, 4, params[:rating] == "4" %>
-        <label>4★ & Above</label>
-      </div>
-
-      <div class="form-check">
-        <%= radio_button_tag :rating, 3, params[:rating] == "3" %>
-        <label>3★ & Above</label>
-      </div>
-
-      <div class="form-check">
-        <%= radio_button_tag :rating, 2, params[:rating] == "2" %>
-        <label>2★ & Above</label>
-      </div>
-
-      <%= submit_tag "Apply Filters",
-                     class: "btn btn-primary w-100 mt-3" %>
-
+  <div class="filter-group">
+    <h6>Price</h6>
+    <% ProductsHelper::PRICE_RANGES.each do |label, min, max| %>
+      <% active = params[:min_price].to_s == min.to_s && params[:max_price].to_s == max.to_s %>
+      <%= link_to label,
+                  listing_url(min_price: (active ? nil : min), max_price: (active ? nil : max)),
+                  class: [ "filter-link", ("active" if active) ] %>
     <% end %>
 
+    <%= form_with url: request.path, method: :get, local: true, class: "price-range-form" do %>
+      <% current_filters.except("min_price", "max_price").each do |key, value| %>
+        <% Array(value).each do |v| %>
+          <%= hidden_field_tag(value.is_a?(Array) ? "#{key}[]" : key, v, id: nil) %>
+        <% end %>
+      <% end %>
+      <%= number_field_tag :min_price, params[:min_price], placeholder: "₹ Min", min: 0,
+                           class: "form-control form-control-sm", id: "filter_min_price", aria: { label: "Minimum price" } %>
+      <%= number_field_tag :max_price, params[:max_price], placeholder: "₹ Max", min: 0,
+                           class: "form-control form-control-sm", id: "filter_max_price", aria: { label: "Maximum price" } %>
+      <button type="submit" class="btn btn-sm btn-light border">Go</button>
+    <% end %>
   </div>
+
+  <%= form_with url: request.path, method: :get, local: true, data: { controller: "auto-submit" } do %>
+    <% current_filters.except("categories", "in_stock").each do |key, value| %>
+      <%= hidden_field_tag key, value, id: nil %>
+    <% end %>
+
+    <div class="filter-group">
+      <h6>Availability</h6>
+      <div class="form-check">
+        <%= check_box_tag :in_stock, "1", params[:in_stock] == "1",
+                          id: "filter_in_stock", class: "form-check-input",
+                          data: { action: "change->auto-submit#submit" } %>
+        <label class="form-check-label" for="filter_in_stock">In stock only</label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <h6>Category</h6>
+      <% Category.order(:name).each do |category| %>
+        <div class="form-check">
+          <%= check_box_tag "categories[]", category.slug,
+                            selected_categories.include?(category.slug),
+                            id: "filter_category_#{category.slug}",
+                            class: "form-check-input",
+                            data: { action: "change->auto-submit#submit" } %>
+          <label class="form-check-label" for="filter_category_<%= category.slug %>">
+            <%= category.name.presence || category.slug.titleize %>
+          </label>
+        </div>
+      <% end %>
+    </div>
+
+    <noscript><button type="submit" class="btn btn-sm btn-amazon w-100">Apply</button></noscript>
+  <% end %>
 </div>

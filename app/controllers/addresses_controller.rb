@@ -2,7 +2,8 @@ class AddressesController < ApplicationController
   before_action :require_authentication
 
   def index
-    @addresses = Current.user.addresses
+    # Default first, then newest.
+    @addresses = Current.user.addresses.order(Address.arel_table[:default].desc.nulls_last, created_at: :desc)
   end
 
   def new
@@ -13,7 +14,7 @@ class AddressesController < ApplicationController
     @address = Current.user.addresses.build(address_params)
 
     if @address.save
-      redirect_to addresses_path,
+      redirect_to (params[:return_to] == "checkout" ? new_order_path : addresses_path),
                   notice: "Address added successfully"
     else
       render :new, status: :unprocessable_entity
@@ -35,12 +36,20 @@ class AddressesController < ApplicationController
     end
   end
 
+  def make_default
+    address = Current.user.addresses.find(params[:id])
+    address.make_default!
+
+    redirect_to (params[:return_to] == "checkout" ? new_order_path : addresses_path),
+                notice: "Default address updated to #{address.full_name}, #{address.city}."
+  end
+
   def destroy
     @address = Current.user.addresses.find(params[:id])
     @address.destroy
 
     redirect_to addresses_path,
-                notice: "Address deleted successfully"
+                notice: "Address removed"
   end
 
   private

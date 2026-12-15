@@ -1,54 +1,48 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h2>My Addresses</h2>
+<% content_for :title, "Your Addresses" %>
 
-  <%= link_to "Add Address",
-              new_address_path,
-              class: "btn btn-primary" %>
-</div>
+<div class="account-page">
+  <nav class="breadcrumbs">
+    <%= link_to "Your Account", profile_path %> <i class="bi bi-chevron-right"></i> <span>Your Addresses</span>
+  </nav>
 
+  <h1 class="page-title">Your Addresses</h1>
 
-<% @addresses.each do |address|%>
-  <div class="card mb-3">
-    <div class="card-body">
+  <div class="address-grid">
+    <%= link_to new_address_path, class: "address-card address-card-add" do %>
+      <i class="bi bi-plus-lg"></i>
+      <span>Add address</span>
+    <% end %>
 
-      <div class="d-flex justify-content-between">
-        <h5>
-          <%= address.address_type.titleize %>
+    <% @addresses.each do |address| %>
+      <div id="<%= dom_id(address) %>" class="address-card <%= "is-default" if address.default? %>">
+        <% if address.default? %>
+          <div class="address-card-default">Default: <span class="logo-text">my<strong>store</strong></span></div>
+        <% end %>
 
-          <% if address.default? %>
-            <span class="badge bg-success">
-              Default
-            </span>
+        <div class="address-card-body">
+          <strong><%= address.full_name %></strong>
+          <% if address.address_type.present? %>
+            <span class="badge text-bg-light border ms-1"><%= address.address_type.titleize %></span>
           <% end %>
-        </h5>
+          <div><%= address.address_line_1 %></div>
+          <% if address.address_line_2.present? %><div><%= address.address_line_2 %></div><% end %>
+          <div><%= address.city %>, <%= address.state %> <%= address.postal_code %></div>
+          <div>Phone number: <%= address.phone %></div>
+        </div>
+
+        <div class="address-card-actions">
+          <%= link_to "Edit", edit_address_path(address) %>
+          <span class="sep">|</span>
+          <%= button_to "Remove", address_path(address), method: :delete,
+                        class: "link-button",
+                        form: { data: { turbo_confirm: "Remove this address?" } } %>
+          <% unless address.default? %>
+            <span class="sep">|</span>
+            <%= button_to "Set as Default", make_default_address_path(address), method: :patch,
+                          class: "link-button" %>
+          <% end %>
+        </div>
       </div>
-
-      <p class="fw-bold mb-1">
-        <%= address.full_name %>
-      </p>
-
-      <p>
-        <%= address.phone %>
-      </p>
-
-      <p>
-        <%= address.address_line_1 %>,
-        <%= address.city %>,
-        <%= address.state %>,
-        <%= address.postal_code %>
-      </p>
-
-      <div class="mt-3">
-        <%= link_to "Edit",
-                    edit_address_path(address),
-                    class: "btn btn-outline-primary btn-sm" %>
-
-        <%= button_to "Delete",
-                      address_path(address),
-                      method: :delete,
-                      class: "btn btn-outline-danger btn-sm d-inline" %>
-      </div>
-
-    </div>
+    <% end %>
+  </div>
 </div>
-<% end %>

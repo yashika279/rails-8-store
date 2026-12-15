@@ -1,65 +1,56 @@
-<% if @wishlists.present? %>
+<% content_for :title, "Your Wish List" %>
 
-  <% @wishlists.each do |wishlist| %>
-    <div id="<%= dom_id(wishlist) %>">
+<div class="panel">
+  <h1 class="page-title">Your Wish List</h1>
+  <hr>
 
-      <div class="card mb-3">
-        <div class="row g-0">
+  <% if @wishlists.present? %>
+    <% @wishlists.each do |wishlist| %>
+      <% product = wishlist.product %>
+      <div id="<%= dom_id(wishlist) %>" class="list-row">
+        <%= link_to product_path(product), class: "list-row-image" do %>
+          <%= image_tag product.thumbnail, alt: product.title if product.thumbnail.present? %>
+        <% end %>
 
+        <div class="list-row-body">
+          <%= link_to product.title, product_path(product), class: "cart-item-title" %>
+          <% if product.brand.present? %>
+            <div class="small text-muted">by <%= product.brand %></div>
+          <% end %>
 
-          <div class="col-md-3 text-center p-3">
-            <%= image_tag wishlist.product.thumbnail,
-                          class: "img-fluid rounded" %>
+          <% if product.reviews.any? %>
+            <div class="mt-1"><%= star_rating(product.average_rating) %> <span class="small text-muted">(<%= product.reviews.size %>)</span></div>
+          <% end %>
+
+          <div class="mt-1">
+            <%= price_tag(product.discounted_price) %>
+            <% if product.discounted? %>
+              <span class="mrp ms-1">M.R.P: <s><%= inr(product.price) %></s></span>
+              <% if product.discount_percent.positive? %><span class="deal-pill ms-1"><%= product.discount_percent %>% off</span><% end %>
+            <% end %>
           </div>
 
-          <div class="col-md-9">
-            <div class="card-body">
+          <% unless product.in_stock? %>
+            <div class="stock-out small">Currently unavailable</div>
+          <% end %>
+        </div>
 
-              <h5 class="card-title">
-                <%= wishlist.product.title %>
-              </h5>
-
-              <p class="card-text text-muted">
-                <%= truncate(
-                  wishlist.product.description.to_plain_text,
-                  length: 150
-                ) %>
-              </p>
-
-              <div class="mb-2">
-                <span class="h5">
-                  ₹<%= wishlist.product.discounted_price.round(2) %>
-                </span>
-
-                <span class="text-decoration-line-through text-muted ms-2">
-                  ₹<%= wishlist.product.price %>
-                </span>
-
-                <span class="text-success ms-2">
-                  <%= wishlist.product.discount_percentage.to_i %>% OFF
-                </span>
-              </div>
-
-            
-              <div class="d-flex gap-3">
-              <%= button_to "Delete",
-                wishlist_path(wishlist),
-                method: :delete,
-                class: "btn btn-danger btn-sm" %>
-
-              <%= button_to "Move to Cart",
-              move_to_cart_wishlist_path(wishlist),
-              method: :post,
-              class: "btn btn-primary" %>
-
-              </div>
-
-            </div>
-          </div>
+        <div class="list-row-actions">
+          <% if product.in_stock? %>
+            <%= button_to "Move to Cart", move_to_cart_wishlist_path(wishlist), method: :post,
+                          class: "btn btn-amazon btn-sm rounded-pill w-100" %>
+          <% end %>
+          <%= button_to "Delete", wishlist_path(wishlist), method: :delete,
+                        class: "btn btn-light border btn-sm rounded-pill w-100 mt-2" %>
         </div>
       </div>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <i class="bi bi-heart"></i>
+      <h4>Your Wish List is empty</h4>
+      <p class="text-muted">Save items you like by clicking "Add to Wish List" on any product, or "Save for later" in your cart.</p>
+      <%= link_to "Discover products", products_path, class: "btn btn-amazon rounded-pill px-4" %>
     </div>
   <% end %>
-<% else %>
-  Your Store Wishlists is empty
-<% end%>
+</div>

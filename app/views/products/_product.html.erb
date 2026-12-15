@@ -1,59 +1,55 @@
-<div class="card h-100 shadow-sm">
-  <% if product.thumbnail.present? %>
-    <%= link_to product_path(product), class: "text-decoration-none text-dark" do %>
-      <div class="product-image-container">
-        <%= image_tag product.thumbnail, class: "card-img-top" %>
-      </div>
+<% avg_rating = product.average_rating %>
+<% review_count = product.reviews.size %>
+
+<article class="product-card">
+  <%= link_to product_path(product), class: "product-card-image" do %>
+    <% if product.thumbnail.present? %>
+      <%= image_tag product.thumbnail, alt: product.title, loading: "lazy" %>
+    <% else %>
+      <i class="bi bi-image text-muted fs-1"></i>
+    <% end %>
+    <% if product.discount_percent.positive? %>
+      <span class="deal-badge"><%= product.discount_percent %>% off</span>
     <% end %>
   <% end %>
 
-  <div class="card-body">
-    <h5 class="card-title">
-      <%= link_to truncate(product.title, length: 50),
-                  product_path(product),
-                  class: "text-decoration-none text-dark" %>
-    </h5>
+  <div class="product-card-body">
+    <% if product.brand.present? %>
+      <div class="product-brand"><%= product.brand %></div>
+    <% end %>
 
-    <p class="card-text product-description">
-      <%= truncate(product.description.to_plain_text, length: 80) %>
-    </p>
+    <h2 class="product-card-title">
+      <%= link_to product.title, product_path(product) %>
+    </h2>
 
-    <% avg_rating = product.average_rating %>
-    <% review_preview = product.reviews.limit(3).map { |r| "#{r.rating}★ - #{ERB::Util.html_escape(r.comment)}" }.join("<br><br>") %>
-
-    <div class="product-rating"
-         data-bs-toggle="popover"
-         data-bs-trigger="hover focus"
-         data-bs-html="true"
-         title="Customer Reviews"
-         data-bs-content="<%= review_preview %>">
-      <% 5.times do |i| %>
-        <% if i < avg_rating.round %>
-          <span class="star filled">★</span>
-        <% else %>
-          <span class="star">★</span>
-        <% end %>
+    <%= link_to product_path(product, anchor: "reviews"), class: "product-card-rating" do %>
+      <% if review_count.positive? %>
+        <span class="rating-value"><%= avg_rating %></span>
+        <%= star_rating(avg_rating) %>
+        <span class="rating-count">(<%= number_with_delimiter(review_count) %>)</span>
+      <% else %>
+        <span class="text-muted small">No reviews yet</span>
       <% end %>
-      <span class="rating-count">(<%= product.reviews.size %>)</span>
+    <% end %>
+
+    <div class="product-card-price">
+      <%= price_tag(product.discounted_price) %>
+      <% if product.discounted? %>
+        <span class="mrp">M.R.P: <s><%= inr(product.price) %></s></span>
+      <% end %>
     </div>
 
-    <p class="fw-bold mt-2">
-      ₹<%= product.discounted_price.round(2) %>
-      <% if product.discount_percentage.to_d.positive? %>
-        <span class="text-decoration-line-through text-muted fs-6 ms-1">₹<%= product.price %></span>
+    <% if product.in_stock? %>
+      <div class="delivery-line">FREE delivery <strong><%= estimated_delivery_date %></strong></div>
+      <% if product.inventory_count <= 5 %>
+        <div class="stock-low">Only <%= product.inventory_count %> left in stock – order soon.</div>
       <% end %>
-    </p>
-
-    <% if product.discount_percentage.present? && product.discount_percentage.to_d.positive? %>
-      <span class="badge bg-success"><%= product.discount_percentage %>% OFF</span>
+    <% else %>
+      <div class="stock-out">Currently unavailable</div>
     <% end %>
   </div>
 
-  <div class="card-footer bg-white border-0 mt-auto">
-    <%= button_to "Add to Cart",
-                  cart_items_path(product_id: product.id),
-                  method: :post,
-                  class: "btn btn-warning w-100",
-                  disabled: !product.in_stock? %>
+  <div class="product-card-footer">
+    <%= render "products/add_to_cart_button", product: product %>
   </div>
-</div>
+</article>

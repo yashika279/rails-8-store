@@ -1,0 +1,16 @@
+<%# Replaced via turbo stream after adding, so it shows "Added" without leaving the page. %>
+<div id="<%= dom_id(product, :add_to_cart) %>">
+  <% if local_assigns[:added] %>
+    <div class="added-to-cart">
+      <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Added to cart</span>
+      <%= link_to "Go to Cart", cart_path, class: "btn btn-sm btn-outline-dark rounded-pill" %>
+    </div>
+  <% elsif product.in_stock? %>
+    <%= button_to cart_items_path(product_id: product.id), method: :post,
+                  class: "btn btn-amazon btn-sm w-100 rounded-pill" do %>
+      Add to cart
+    <% end %>
+  <% else %>
+    <%= link_to "See details", product_path(product), class: "btn btn-light btn-sm w-100 rounded-pill border" %>
+  <% end %>
+</div>

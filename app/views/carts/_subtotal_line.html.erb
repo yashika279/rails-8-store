@@ -1,0 +1,4 @@
+<% count = cart.cart_items.sum(:quantity) %>
+<span class="subtotal-line">
+  Subtotal (<%= pluralize(count, "item") %>): <strong><%= inr(cart.total_amount) %></strong>
+</span>

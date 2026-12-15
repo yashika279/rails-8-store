@@ -1,129 +1,118 @@
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-lg-8">
-      <div class="card mb-3">
-        <div class="card-header">
-          Delivery Address
-        </div>
+<% content_for :title, "Checkout" %>
+<% items = @cart.cart_items.includes(:product) %>
+<% item_count = items.sum(&:quantity) %>
+<% mrp_total = items.sum { |i| i.product.price.to_d * i.quantity } %>
+<% savings = items.sum { |i| i.product.savings * i.quantity } %>
 
-        <div class="card-body">
+<h1 class="page-title checkout-title">Checkout <span class="text-muted fw-normal">(<%= pluralize(item_count, "item") %>)</span></h1>
 
-          <% if @default_address.present? %>
-
-            <h6>
-              <%= @default_address.full_name %>
-            </h6>
-
-            <p>
-              <%= @default_address.address_line_1 %>,
-              <%= @default_address.city %>,
-              <%= @default_address.state %>
-            </p>
-
-            <%= link_to "Change",
-                        addresses_path,
-                        class: "btn btn-outline-primary btn-sm" %>
-
-          <% else %>
-
-            <%= link_to "Add Address",
-                        new_address_path,
-                        class: "btn btn-primary" %>
-
-          <% end %>
-
-        </div>
+<%= form_with url: orders_path, id: "checkout_form", class: "checkout-layout" do %>
+  <div class="checkout-steps">
+    <%# Step 1: address %>
+    <section class="panel checkout-step">
+      <div class="checkout-step-head">
+        <span class="step-number">1</span>
+        <h2>Choose a delivery address</h2>
       </div>
-      <div class="card">
-        <div class="card-header">
-          Order Items
-        </div>
 
-        <div class="card-body">
+      <div class="address-options">
+        <% @addresses.each do |address| %>
+          <label class="address-option">
+            <%= radio_button_tag :address_id, address.id, address == @default_address, required: true %>
+            <span>
+              <strong><%= address.full_name %></strong>
+              <% if address.address_type.present? %>
+                <span class="badge text-bg-light border ms-1"><%= address.address_type.titleize %></span>
+              <% end %>
+              <% if address.default? %>
+                <span class="badge text-bg-success ms-1">Default</span>
+              <% end %>
+              <br>
+              <span class="text-muted">
+                <%= [ address.address_line_1, address.address_line_2, address.city, address.state, address.postal_code ].compact_blank.join(", ") %>
+              </span>
+              <br>
+              <span class="small">Phone: <%= address.phone %></span>
+              · <%= link_to "Edit", edit_address_path(address), class: "small" %>
+            </span>
+          </label>
+        <% end %>
+      </div>
 
-          <% @cart.cart_items.each do |item| %>
+      <%= link_to new_address_path(return_to: "checkout"), class: "add-address-link" do %>
+        <i class="bi bi-plus-lg"></i> Add a new address
+      <% end %>
+    </section>
 
-            <div class="row mb-3">
+    <%# Step 2: payment %>
+    <section class="panel checkout-step">
+      <div class="checkout-step-head">
+        <span class="step-number">2</span>
+        <h2>Payment method</h2>
+      </div>
+      <label class="address-option">
+        <input type="radio" checked disabled>
+        <span>
+          <strong>Cash on Delivery / Pay on Delivery</strong><br>
+          <span class="text-muted small">Pay with cash when your order is delivered.</span>
+        </span>
+      </label>
+    </section>
 
-              <div class="col-md-2">
-                <%= image_tag item.product.thumbnail,
-                              class: "img-fluid" %>
-              </div>
+    <%# Step 3: items %>
+    <section class="panel checkout-step">
+      <div class="checkout-step-head">
+        <span class="step-number">3</span>
+        <h2>Review items and delivery</h2>
+      </div>
 
-              <div class="col-md-10">
+      <div class="delivery-line mb-2">Arriving <strong><%= estimated_delivery_date %></strong> · FREE Delivery</div>
 
-                <h6>
-                  <%= item.product.title %>
-                </h6>
-
-                <p>
-                  Qty:
-                  <%= item.quantity %>
-                </p>
-
-                <p>
-                  ₹<%= item.product.discounted_price %>
-                </p>
-
-              </div>
-
+      <% items.each do |item| %>
+        <div class="checkout-item">
+          <%= image_tag item.product.thumbnail, alt: item.product.title if item.product.thumbnail.present? %>
+          <div class="flex-grow-1">
+            <div class="fw-semibold"><%= item.product.title %></div>
+            <div class="small">
+              <span class="fw-bold text-danger-emphasis"><%= inr(item.product.discounted_price) %></span>
+              <% if item.product.discounted? %><s class="text-muted ms-1"><%= inr(item.product.price) %></s><% end %>
             </div>
-
-            <hr>
-
-          <% end %>
-
+            <div class="small text-muted">Quantity: <%= item.quantity %></div>
+          </div>
+          <div class="fw-semibold"><%= inr(item.subtotal) %></div>
         </div>
-      </div>
-    </div>
+      <% end %>
 
-    <div class="col-lg-4">
-      <div class="card sticky-top">
-        <div class="card-body">
-
-          <h5>
-            Price Details
-          </h5>
-
-          <hr>
-
-          <p>
-            Total Items:
-            <%= @cart.cart_items.sum(:quantity) %>
-          </p>
-
-          <p>
-            MRP:
-            ₹<%= @cart.cart_items.sum { |i| i.product.price * i.quantity } %>
-          </p>
-
-          <p class="text-success">
-            Discount:
-            ₹<%= @cart.cart_items.sum { |i| (i.product.price - i.product.discounted_price) * i.quantity } %>
-          </p>
-
-          <hr>
-
-          <h5>
-            Total:
-            ₹<%= @cart.total_amount %>
-          </h5>
-
-          <p class="text-muted small mb-2">
-            Payment: Cash on Delivery (COD)
-          </p>
-
-          <%= form_with url: orders_path do |f| %>
-            <%= hidden_field_tag :address_id, @default_address&.id %>
-
-            <%= f.submit "Place Order",
-                         class: "btn btn-danger w-100 mt-3",
-                         disabled: @default_address.blank?,
-                         data: { turbo_confirm: "Place this order with Cash on Delivery?" } %>
-          <% end %>
-
-        </div>
-      </div>
-    </div>
+      <%= link_to "Change quantities or remove items", cart_path, class: "small" %>
+    </section>
   </div>
-</div>
+
+  <aside class="checkout-sidebar">
+    <div class="panel sticky-lg-top order-summary">
+      <button type="submit" class="btn btn-amazon w-100 rounded-pill"
+              data-turbo-confirm="Place this order with Cash on Delivery?">
+        Place your order
+      </button>
+      <p class="small text-muted text-center mt-2 mb-0">
+        By placing your order, you agree to pay <%= inr(@cart.total_amount) %> in cash on delivery.
+      </p>
+      <hr>
+
+      <h3 class="h6 fw-bold">Order Summary</h3>
+      <dl class="summary-rows">
+        <dt>Items (<%= item_count %>):</dt><dd><%= inr(mrp_total) %></dd>
+        <% if savings.positive? %>
+          <dt>Discount:</dt><dd class="text-success">−<%= inr(savings) %></dd>
+        <% end %>
+        <dt>Delivery:</dt><dd class="text-success">FREE</dd>
+      </dl>
+      <hr>
+      <dl class="summary-rows summary-total">
+        <dt>Order Total:</dt><dd><%= inr(@cart.total_amount) %></dd>
+      </dl>
+      <% if savings.positive? %>
+        <div class="savings-box">Your Savings: <%= inr(savings) %> (<%= (savings / mrp_total * 100).round %>%)</div>
+      <% end %>
+    </div>
+  </aside>
+<% end %>

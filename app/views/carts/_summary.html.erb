@@ -1,17 +1,20 @@
-<h5>Price Details</h5>
+<% items = cart.cart_items.includes(:product) %>
+<% count = items.sum(&:quantity) %>
+<% savings = items.sum { |i| i.product.savings * i.quantity } %>
 
-<hr>
+<div class="free-delivery-note">
+  <i class="bi bi-check-circle-fill"></i>
+  Your order is eligible for <strong>FREE Delivery</strong>.
+</div>
 
-<p>
-  Total Items:
-  <%= cart.cart_items.sum(:quantity) %>
-</p>
+<div class="subtotal-line mt-2">
+  Subtotal (<%= pluralize(count, "item") %>): <strong><%= inr(cart.total_amount) %></strong>
+</div>
 
-<p>
-  Total:
-  ₹<%= cart.total_amount %>
-</p>
+<% if savings.positive? %>
+  <div class="text-success small mt-1">You save <%= inr(savings) %> on this order</div>
+<% end %>
 
-<%= link_to "Proceed to Buy",
-            new_order_path,
-            class: "btn btn-warning w-100" %>
+<%= link_to "Proceed to Buy", new_order_path, class: "btn btn-amazon w-100 rounded-pill mt-3" %>
+
+<div class="small text-muted mt-2"><i class="bi bi-cash-coin"></i> Pay with Cash on Delivery</div>

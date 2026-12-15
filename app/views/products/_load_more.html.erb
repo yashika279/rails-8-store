@@ -1,4 +1,6 @@
-<div
-  data-controller="infinite-scroll"
-  data-infinite-scroll-url-value="<%= products_path(page: products.next_page, format: :turbo_stream) %>">
+<div class="load-more"
+     data-controller="infinite-scroll"
+     data-infinite-scroll-url-value="<%= next_page_url(products) %>">
+  <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+  <span class="ms-2 text-muted small">Loading more products…</span>
 </div>

@@ -1,27 +1,42 @@
-<div class="row">
-  <div class="col-md-3">
-    <%= render "sidebar" %>
+<% content_for :title, "Your Account" %>
+
+<div class="account-page">
+  <h1 class="page-title">Your Account</h1>
+  <p class="text-muted">Hello, <strong class="text-dark"><%= @user.name.presence || @user.email_address %></strong></p>
+
+  <div class="account-tiles">
+    <%= link_to orders_path, class: "account-tile" do %>
+      <i class="bi bi-box-seam"></i>
+      <div><h2>Your Orders</h2><p>Track, view details or buy things again</p></div>
+    <% end %>
+    <%= link_to edit_profile_path, class: "account-tile" do %>
+      <i class="bi bi-shield-lock"></i>
+      <div><h2>Login &amp; security</h2><p>Edit name, email, mobile number and password</p></div>
+    <% end %>
+    <%= link_to addresses_path, class: "account-tile" do %>
+      <i class="bi bi-geo-alt"></i>
+      <div><h2>Your Addresses</h2><p>Edit, remove or set default address</p></div>
+    <% end %>
+    <%= link_to wishlists_path, class: "account-tile" do %>
+      <i class="bi bi-heart"></i>
+      <div><h2>Your Wish List</h2><p>Items you saved for later</p></div>
+    <% end %>
+    <%= link_to cart_path, class: "account-tile" do %>
+      <i class="bi bi-cart3"></i>
+      <div><h2>Your Cart</h2><p>Review items and proceed to checkout</p></div>
+    <% end %>
+    <%= button_to session_path, method: :delete, class: "account-tile w-100 text-start", form_class: "d-contents" do %>
+      <i class="bi bi-box-arrow-right"></i>
+      <div><h2>Sign out</h2><p>Signed in as <%= @user.email_address %></p></div>
+    <% end %>
   </div>
 
-  <div class="col-md-9">
-    <h3>My Profile</h3>
-
-    <p>
-      <strong>Name:</strong>
-      <%= @user.name.presence || "—" %>
-    </p>
-
-    <p>
-      <strong>Email:</strong>
-      <%= @user.email_address %>
-    </p>
-
-    <p>
-      <strong>Phone:</strong>
-      <%= @user.phone.presence || "—" %>
-    </p>
-
-    <%= link_to "Edit Profile", edit_profile_path, class: "btn btn-primary me-2" %>
-    <%= link_to "Addresses", addresses_path, class: "btn btn-outline-secondary" %>
+  <div class="panel mt-4">
+    <h2 class="h5">Contact details</h2>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Name</dt><dd class="col-sm-9"><%= @user.name.presence || "—" %></dd>
+      <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><%= @user.email_address %></dd>
+      <dt class="col-sm-3">Phone</dt><dd class="col-sm-9 mb-0"><%= @user.phone.presence || "—" %></dd>
+    </dl>
   </div>
 </div>
