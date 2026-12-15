@@ -11,7 +11,7 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
     if @user.save
       start_new_session_for @user
-      redirect_to products_path, notice: 'User successfully signed up.'
+      redirect_to products_path, notice: "User successfully signed up."
     else
       render :new, status: :unprocessable_entity
     end

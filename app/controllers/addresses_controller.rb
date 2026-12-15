@@ -3,7 +3,7 @@ class AddressesController < ApplicationController
 
   def index
     # Default first, then newest.
-    @addresses = Current.user.addresses.order(default: :desc, created_at: :desc)
+    @addresses = Current.user.addresses.order(Address.arel_table[:default].desc.nulls_last, created_at: :desc)
   end
 
   def new

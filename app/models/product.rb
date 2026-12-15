@@ -70,12 +70,12 @@ class Product < ApplicationRecord
     terms.reduce(all) do |scope, term|
       words = [ term, *SEARCH_SYNONYMS.fetch(term, []) ]
       clause = words.map.with_index { |_, i| <<~SQL.squish }.join(" OR ")
-        products.title LIKE :q#{i}
-        OR products.brand LIKE :q#{i}
-        OR products.category_id IN (SELECT id FROM categories WHERE name LIKE :q#{i} OR slug LIKE :q#{i})
+        products.title ILIKE :q#{i}
+        OR products.brand ILIKE :q#{i}
+        OR products.category_id IN (SELECT id FROM categories WHERE name ILIKE :q#{i} OR slug ILIKE :q#{i})
         OR products.id IN (
           SELECT record_id FROM action_text_rich_texts
-          WHERE record_type = 'Product' AND name = 'description' AND body LIKE :q#{i}
+          WHERE record_type = 'Product' AND name = 'description' AND body ILIKE :q#{i}
         )
       SQL
       binds = words.each_with_index.to_h { |word, i| [ :"q#{i}", "%#{sanitize_sql_like(word)}%" ] }
@@ -84,15 +84,22 @@ class Product < ApplicationRecord
   end
 
   # SQL that ranks title matches above brand/category/description matches.
-  def self.search_relevance_sql(query)
+  # Orders results so title matches rank above brand/category/description
+  # matches. Search terms are passed as bind values, never interpolated.
+  def self.order_by_search_relevance(query)
     terms = search_terms(query)
-    return "0" if terms.empty?
+    return all if terms.empty?
 
-    cases = terms.map do |term|
-      like = connection.quote("%#{sanitize_sql_like(term)}%")
-      "(CASE WHEN products.title LIKE #{like} THEN 2 WHEN products.brand LIKE #{like} THEN 1 ELSE 0 END)"
+    table = arel_table
+    scores = terms.map do |term|
+      like = "%#{sanitize_sql_like(term)}%"
+      Arel::Nodes::Case.new
+        .when(table[:title].matches(like, nil, false)).then(2)   # case-insensitive => ILIKE
+        .when(table[:brand].matches(like, nil, false)).then(1)
+        .else(0)
     end
-    "(#{cases.join(' + ')})"
+
+    order(scores.reduce { |sum, score| Arel::Nodes::Addition.new(sum, score) }.desc)
   end
 
   def self.search_terms(query)

@@ -11,16 +11,16 @@ Rails.application.routes.draw do
   end
   resource :unsubscribe, only: [ :show ]
 
-  resources :registrations, only: [:new, :create]
+  resources :registrations, only: [ :new, :create ]
 
   root "products#index"
   get "/search", to: "products#search"
 
-  resource :profile, only: [:show, :edit, :update]
+  resource :profile, only: [ :show, :edit, :update ]
 
-  resource :cart, only: [:show]
-  resources :cart_items, only: [:create, :update, :destroy]
-  resources :wishlists, only: [:create, :index, :destroy] do
+  resource :cart, only: [ :show ]
+  resources :cart_items, only: [ :create, :update, :destroy ]
+  resources :wishlists, only: [ :create, :index, :destroy ] do
     member do
       post :move_to_cart
     end
@@ -32,7 +32,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :orders, only: [:new, :create, :index, :show]
+  resources :orders, only: [ :new, :create, :index, :show ]
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

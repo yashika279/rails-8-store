@@ -30,7 +30,10 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.get? ? request.url : request.referer
+      # Only GET/HEAD URLs can be revisited after sign-in; for a form POST
+      # (e.g. "Add to cart") go back to the page the form was on.
+      session[:return_to_after_authenticating] =
+        (request.get? || request.head?) ? request.url : request.referer
       redirect_to new_session_path
     end
 

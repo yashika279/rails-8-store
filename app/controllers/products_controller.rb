@@ -86,7 +86,7 @@ class ProductsController < ApplicationController
 
   def database_search(query)
     scope = Product.includes(:category, :reviews).keyword_search(query)
-    scope = scope.order(Arel.sql("#{Product.search_relevance_sql(query)} DESC")) if params[:sort].blank?
+    scope = scope.order_by_search_relevance(query) if params[:sort].blank?
     filtered(scope).page(params[:page]).per(PER_PAGE)
   end
 
@@ -117,7 +117,7 @@ class ProductsController < ApplicationController
     when "price_desc"
       scope.order(Arel.sql("#{DISCOUNTED_PRICE_SQL} DESC"))
     when "rating"
-      scope.order(Arel.sql("(SELECT AVG(reviews.rating) FROM reviews WHERE reviews.product_id = products.id) DESC"))
+      scope.order(Arel.sql("(SELECT AVG(reviews.rating) FROM reviews WHERE reviews.product_id = products.id) DESC NULLS LAST"))
     when "discount"
       scope.order(Arel.sql("COALESCE(products.discount_percentage, 0) DESC"))
     when "newest"
