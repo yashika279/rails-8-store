@@ -151,8 +151,8 @@
 
     <dl class="buybox-meta">
       <dt>Payment</dt><dd>Cash on Delivery</dd>
-      <dt>Ships from</dt><dd>MyStore</dd>
-      <dt>Sold by</dt><dd>MyStore</dd>
+      <dt>Ships from</dt><dd><%= store_name %></dd>
+      <dt>Sold by</dt><dd><%= store_name %></dd>
     </dl>
 
     <hr>
@@ -193,7 +193,7 @@
     <% reviews.each do |review| %>
       <div class="review">
         <div class="review-author">
-          <i class="bi bi-person-circle"></i> <%= review.reviewer_name.presence || "MyStore Customer" %>
+          <i class="bi bi-person-circle"></i> <%= review.reviewer_name.presence || "#{store_name} customer" %>
         </div>
         <div class="d-flex align-items-center gap-2">
           <%= star_rating(review.rating) %>

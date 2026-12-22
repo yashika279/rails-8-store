@@ -147,7 +147,8 @@ a:hover { text-decoration: underline; }
 .logo-text {
   font-size: 1.55rem;
   letter-spacing: -0.5px;
-  font-weight: 400;
+  font-weight: 700; /* the tenant's store name */
+  white-space: nowrap;
   strong { font-weight: 800; }
 }
 
