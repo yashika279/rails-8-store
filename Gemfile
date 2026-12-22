@@ -62,6 +62,9 @@ group :development, :test do
 end
 
 group :development do
+  # Loads .env (e.g. PLATFORM_API_TOKEN) for local development
+  gem "dotenv"
+
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end

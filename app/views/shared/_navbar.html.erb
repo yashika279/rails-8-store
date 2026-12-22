@@ -4,8 +4,8 @@
 
 <header class="site-header">
   <div class="header-main">
-    <%= link_to root_path, class: "header-logo header-box", aria: { label: "MyStore home" } do %>
-      <span class="logo-text">my<strong>store</strong></span>
+    <%= link_to root_path, class: "header-logo header-box", aria: { label: "#{store_name} home" } do %>
+      <span class="logo-text"><%= store_name %></span>
       <span class="logo-smile"></span>
     <% end %>
 
@@ -32,7 +32,7 @@
     <%= form_with url: search_path, method: :get, local: true, class: "header-search", role: "search",
                   data: { controller: "search-clear", action: "submit->search-clear#submit" } do %>
       <%= search_field_tag :query, params[:query],
-                           placeholder: "Search MyStore",
+                           placeholder: "Search #{store_name}",
                            class: "header-search-input",
                            autocomplete: "off",
                            aria: { label: "Search products" },

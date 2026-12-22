@@ -1,0 +1,8 @@
+<% content_for :title, @tenant.name %>
+<i class="bi bi-<%= @tenant.status == "pending" ? "hourglass-split" : "door-closed" %> display-4 text-secondary"></i>
+<h1 class="h3 mt-3"><%= @tenant.name %></h1>
+<% if @tenant.status.in?(%w[pending provisioning]) %>
+  <p class="text-secondary mb-0">This store is opening soon. Please check back later.</p>
+<% else %>
+  <p class="text-secondary mb-0">This store is temporarily unavailable. Please check back later.</p>
+<% end %>

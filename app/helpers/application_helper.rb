@@ -2,6 +2,12 @@ module ApplicationHelper
   # Days added to today for the "Get it by" estimate shown on product and checkout pages.
   DELIVERY_ESTIMATE_DAYS = 4
 
+  # The current tenant's store name (mailers run outside a request, so they
+  # may have no tenant yet).
+  def store_name
+    Current.tenant&.name || "our store"
+  end
+
   # ₹1,299.00 style price.
   def inr(amount)
     number_to_currency(amount.to_d, unit: "₹", precision: 2, format: "%u%n")
