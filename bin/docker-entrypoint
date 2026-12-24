@@ -3,6 +3,8 @@
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+  # Every store's database gets the same migrations (needs the platform API)
+  ./bin/rails tenants:migrate
 fi
 
 exec "${@}"
