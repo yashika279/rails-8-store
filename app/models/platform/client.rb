@@ -34,6 +34,14 @@ module Platform
       slug && tenant(slug)
     end
 
+    # Every tenant (without integrations), straight from the platform; for
+    # rake tasks such as tenants:migrate.
+    def tenants
+      response = get("/api/v1/tenants")
+      unexpected!(response) unless response.status == 200
+      response.body.fetch("tenants").map { Tenant.from_api(it) }
+    end
+
     # A tenant's full config, or nil if the platform doesn't know the slug.
     def tenant(slug)
       cached(@configs, slug, CONFIG_TTL) do |stale|
