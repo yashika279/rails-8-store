@@ -20,9 +20,13 @@ default: &default
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
 
+# Each tenant's data is in its own database (store_<slug>, named by the
+# platform console); see TenantDatabase. The primary database below holds
+# only the schema: `bin/rails db:migrate` updates it and db/schema.rb, then
+# `bin/rails tenants:migrate` applies the same migrations to every tenant.
 development:
   <<: *default
-  database: store_development
+  database: store_template_development
   # Local Postgres 16 runs on 5435 on this machine; override with DB_PORT.
   port: <%= ENV.fetch("DB_PORT", 5435) %>
 

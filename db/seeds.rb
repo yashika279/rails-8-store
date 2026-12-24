@@ -3,6 +3,12 @@
 # Idempotent seeds for local/dev and first production bootstrap.
 # Override admin credentials with ADMIN_EMAIL / ADMIN_PASSWORD env vars.
 
+# Store data belongs in a tenant's database, never in the schema-only primary.
+if TenantDatabase.current == ActiveRecord::Base.configurations.configs_for(env_name: Rails.env, name: "primary").database
+  puts "Skipping seeds: the primary database only holds the schema. Seed a tenant instead: bin/rails \"tenants:seed[slug]\""
+  return
+end
+
 admin_email = ENV.fetch("ADMIN_EMAIL", "admin@store.local")
 admin_password = ENV.fetch("ADMIN_PASSWORD", "ChangeMe123!")
 

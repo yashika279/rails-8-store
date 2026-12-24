@@ -1,6 +1,6 @@
 # Every request is for one tenant's store, found by its hostname (e.g.
-# paws-threads.localhost). Runs before anything else, so an unknown or closed
-# store never reaches sign-in, carts or orders.
+# paws-threads.localhost). Runs before any other action, so an unknown or
+# closed store never reaches sign-in, carts or orders.
 module TenantResolution
   extend ActiveSupport::Concern
 
@@ -14,20 +14,21 @@ module TenantResolution
       Current.tenant
     end
 
+    # TenantMiddleware already looked the tenant up and, for an open store,
+    # switched to its database; this only decides what to render.
     def resolve_tenant
-      tenant = Platform.client.tenant_for_host(request.host)
+      if (error = request.env[TenantMiddleware::PLATFORM_ERROR])
+        Rails.logger.error("[platform] #{error.message}")
+        return render_tenant_page(:unavailable, status: :service_unavailable)
+      end
 
+      tenant = request.env[TenantMiddleware::TENANT]
       if tenant.nil? || tenant.archived?
         render_tenant_page :not_found, status: :not_found
       elsif !tenant.active?
         @tenant = tenant
         render_tenant_page :closed, status: :service_unavailable
-      else
-        Current.tenant = tenant
       end
-    rescue Platform::Unavailable => error
-      Rails.logger.error("[platform] #{error.message}")
-      render_tenant_page :unavailable, status: :service_unavailable
     end
 
     def render_tenant_page(page, status:)

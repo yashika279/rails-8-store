@@ -22,7 +22,9 @@ class Product < ApplicationRecord
   after_update_commit :notify_subscribers, if: :back_in_stock?
 
   # Index only when OpenSearch is configured (set OPENSEARCH_URL in production).
-  searchkick callbacks: (ENV["OPENSEARCH_URL"].present? ? :async : false)
+  # One index per tenant, e.g. products_paws-threads_production.
+  searchkick callbacks: (ENV["OPENSEARCH_URL"].present? ? :async : false),
+             index_name: -> { "products_#{Current.tenant&.slug || "none"}_#{Rails.env}" }
 
   def back_in_stock?
     inventory_count_previously_was.to_i.zero? && inventory_count.positive?

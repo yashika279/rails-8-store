@@ -3,7 +3,7 @@ require "test_helper"
 class TenantTest < ActiveSupport::TestCase
   setup do
     @tenant = platform.add_tenant(slug: "paws-threads", name: "Paws & Threads",
-                                  hostnames: %w[paws-threads.localhost shop.paws.test],
+                                  hostnames: %w[paws-threads.localhost shop.paws.test], database_name: "store_paws_threads",
                                   integrations: { "razorpay" => { "settings" => { "key_id" => "rzp_test_1" },
                                                                   "secrets" => { "key_secret" => "s3cret-value" }, "test_mode" => true } })
   end
