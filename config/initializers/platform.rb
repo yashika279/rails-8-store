@@ -8,3 +8,10 @@
 Rails.application.config.x.platform.url = ENV.fetch("PLATFORM_API_URL", "http://localhost:3001")
 Rails.application.config.x.platform.token =
   ENV["PLATFORM_API_TOKEN"].presence || Rails.application.credentials.dig(:platform, :api_token)
+
+# Shared secret the platform sends when it asks the store to set up a tenant
+# (POST /internal/tenants/:slug/provision). Set STORE_PROVISIONING_TOKEN to the
+# same long random value in both apps in production. Development uses a fixed
+# value so the two apps work together out of the box.
+Rails.application.config.x.provisioning_token =
+  ENV["STORE_PROVISIONING_TOKEN"].presence || (Rails.env.development? ? "dev-only-provisioning-token" : nil)

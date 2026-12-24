@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # Called by the platform console to set up a tenant's store (token-protected)
+  post "internal/tenants/:slug/provision", to: "internal/provisionings#create", as: :internal_tenant_provision
   resources :products do
     resources :subscribers, only: [ :create ]
   end
