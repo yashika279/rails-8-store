@@ -2,6 +2,7 @@ class ProductsController < ApplicationController
   allow_unauthenticated_access only: %i[ index show search ]
   require_admin only: %i[ new create edit update destroy ]
   before_action :set_product, only: %i[ show edit update destroy ]
+  before_action :page_unless_scrolling, only: %i[ index search ]
 
   PER_PAGE = 20
   FILTER_PARAMS = %w[query categories rating sort min_price max_price in_stock].freeze
@@ -70,6 +71,14 @@ class ProductsController < ApplicationController
   end
 
   private
+
+  # Only infinite scroll asks for the turbo_stream fragment, by URL
+  # (/products.turbo_stream?page=2). Requests that merely *accept*
+  # turbo-stream, like Turbo following the redirect after signing in, get the
+  # full page; otherwise the browser stays on the sign-in form.
+  def page_unless_scrolling
+    request.format = :html unless params[:format] == "turbo_stream"
+  end
 
   def set_product
     @product = Product.includes(:reviews, :product_images, :category).find(params[:id])

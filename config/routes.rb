@@ -17,6 +17,11 @@ Rails.application.routes.draw do
   resources :registrations, only: [ :new, :create ]
 
   root "products#index"
+
+  # The store owner's admin area (admins of this store only)
+  namespace :admin do
+    root "dashboard#show"
+  end
   get "/search", to: "products#search"
 
   resource :profile, only: [ :show, :edit, :update ]

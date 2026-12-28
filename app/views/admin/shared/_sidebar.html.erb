@@ -1,0 +1,31 @@
+<%# Fixed column on large screens; an offcanvas drawer below that %>
+<aside class="admin-sidebar" aria-label="Admin navigation">
+  <div id="admin-sidebar" class="admin-drawer offcanvas-lg offcanvas-start" tabindex="-1">
+    <div class="offcanvas-header d-lg-none">
+      <span class="admin-brand"><%= store_name %></span>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#admin-sidebar" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body d-block p-0">
+      <div class="d-none d-lg-block">
+        <%= link_to admin_root_path, class: "admin-brand" do %>
+          <%= store_name %>
+          <small>Store admin</small>
+        <% end %>
+      </div>
+
+      <nav class="admin-nav">
+        <%= admin_nav_link "Dashboard", admin_root_path, icon: "speedometer2", exact: true %>
+      </nav>
+
+      <div class="admin-nav-section">Shortcuts</div>
+      <nav class="admin-nav">
+        <%= link_to new_product_path, class: "admin-nav-link" do %>
+          <i class="bi bi-plus-square" aria-hidden="true"></i><span>Add a product</span>
+        <% end %>
+        <%= link_to root_path, class: "admin-nav-link", target: "_blank", rel: "noopener" do %>
+          <i class="bi bi-shop" aria-hidden="true"></i><span>View store</span>
+        <% end %>
+      </nav>
+    </div>
+  </div>
+</aside>
