@@ -17,6 +17,13 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_notice "reset instructions sent"
   end
 
+  test "create for a blocked user sends no mail" do
+    @user.update!(blocked_at: Time.current)
+    post passwords_path, params: { email_address: @user.email_address }
+    assert_enqueued_emails 0
+    assert_redirected_to new_session_path
+  end
+
   test "create for an unknown user redirects but sends no mail" do
     post passwords_path, params: { email_address: "missing-user@example.com" }
     assert_enqueued_emails 0

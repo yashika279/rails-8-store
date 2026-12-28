@@ -17,6 +17,26 @@ class User < ApplicationRecord
 
   after_commit :create_default_cart, on: :create
 
+  # Shoppers: everyone who isn't store staff.
+  scope :customers, -> { where.not(id: with_role(:admin).select(:id)) }
+  scope :blocked, -> { where.not(blocked_at: nil) }
+
+  def blocked?
+    blocked_at.present?
+  end
+
+  # Blocked customers are signed out everywhere and can't sign in again.
+  def block!
+    transaction do
+      update!(blocked_at: Time.current)
+      sessions.destroy_all
+    end
+  end
+
+  def unblock!
+    update!(blocked_at: nil)
+  end
+
   private
 
   def create_default_cart

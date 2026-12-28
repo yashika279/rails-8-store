@@ -22,6 +22,13 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     resources :products, except: :show
+    resources :customers, only: %i[ index show update ] do
+      member do
+        post :block
+        post :unblock
+        post :password_reset
+      end
+    end
     resources :orders, only: %i[ index show update ] do
       patch :status, on: :member
     end

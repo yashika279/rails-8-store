@@ -97,7 +97,10 @@
   <div class="col-xl-4 d-flex flex-column gap-3">
     <section class="admin-panel">
       <h2>Customer</h2>
-      <div><%= @order.user.name.presence || @order.shipping_name %></div>
+      <div>
+        <%= link_to_if !@order.user.has_role?(:admin), @order.user.name.presence || @order.shipping_name, admin_customer_path(@order.user) %>
+        <% if @order.user.blocked? %><span class="badge text-bg-danger ms-1">Blocked</span><% end %>
+      </div>
       <div><%= mail_to @order.customer_email %></div>
       <div class="small text-body-secondary"><%= pluralize(@order.user.orders.count, "order") %> in total</div>
     </section>
