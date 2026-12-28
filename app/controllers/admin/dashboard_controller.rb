@@ -6,7 +6,7 @@ module Admin
     def show
       @stats = {
         orders_today: Order.where(created_at: Time.current.all_day).count,
-        open_orders: Order.where(status: %w[pending confirmed]).count,
+        open_orders: Order.to_handle.count,
         revenue_this_month: Order.where.not(status: "cancelled").where(created_at: Time.current.all_month).sum(:total_amount),
         products: Product.count,
         out_of_stock: Product.where(inventory_count: ..0).count,

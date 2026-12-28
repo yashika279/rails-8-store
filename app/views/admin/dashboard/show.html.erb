@@ -36,7 +36,7 @@
 <div class="row g-3">
   <div class="col-xl-7">
     <section class="admin-panel" id="recent-orders">
-      <h2>Recent orders</h2>
+      <h2 class="d-flex justify-content-between">Recent orders <%= link_to "View all", admin_orders_path(tab: "all"), class: "small fw-normal" %></h2>
       <% if @recent_orders.any? %>
         <div class="table-responsive">
           <table class="table align-middle mb-0">
@@ -44,7 +44,7 @@
             <tbody>
               <% @recent_orders.each do |order| %>
                 <tr>
-                  <td>#<%= order.id %></td>
+                  <td><%= link_to "##{order.id}", admin_order_path(order) %></td>
                   <td><%= order.shipping_name.presence || order.user.email_address %></td>
                   <td class="text-body-secondary small"><%= l(order.created_at, format: :short) %></td>
                   <td><%= order_status_badge(order.status) %></td>
