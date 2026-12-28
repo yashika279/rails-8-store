@@ -1,0 +1,60 @@
+<% content_for :title, "Customers" %>
+<% filtering = params[:q].present? || params[:filter].present? %>
+
+<div class="admin-page-header">
+  <h1>Customers</h1>
+  <p class="text-body-secondary mb-0"><%= pluralize(@customers.total_count, "customer") %><%= " match" if filtering %></p>
+</div>
+
+<section class="admin-panel">
+  <%= form_with url: admin_customers_path, method: :get, class: "admin-filters" do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Name, email or phone",
+                          class: "form-control", aria: { label: "Search customers" } %>
+    <%= form.select :filter, options_for_select([ [ "Have ordered", "buyers" ], [ "No orders yet", "no_orders" ], [ "Blocked", "blocked" ] ], params[:filter]),
+                    { include_blank: "All customers" }, class: "form-select", aria: { label: "Show" } %>
+    <%= form.select :sort, options_for_select([ [ "Newest first", "newest" ], [ "Top spenders", "spent" ], [ "Most orders", "orders" ], [ "Recently ordered", "recent" ] ], @sort),
+                    {}, class: "form-select", aria: { label: "Sort by" } %>
+    <%= form.submit "Apply", class: "btn btn-outline-dark", name: nil %>
+    <% if filtering %>
+      <%= link_to "Clear", admin_customers_path, class: "btn btn-link" %>
+    <% end %>
+  <% end %>
+
+  <% if @customers.any? %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th class="text-end">Orders</th>
+            <th class="text-end">Spent</th>
+            <th>Last order</th>
+            <th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @customers.each do |customer| %>
+            <tr id="<%= dom_id(customer) %>">
+              <td>
+                <%= link_to (customer.name.presence || customer.email_address), admin_customer_path(customer), class: "fw-semibold" %>
+                <% if customer.blocked? %><span class="badge text-bg-danger ms-1">Blocked</span><% end %>
+                <div class="small text-body-secondary"><%= customer.email_address %></div>
+              </td>
+              <td class="text-nowrap"><%= customer.phone.presence || "—" %></td>
+              <td class="text-end"><%= customer.orders_count %></td>
+              <td class="text-end text-nowrap"><%= inr(customer.total_spent) %></td>
+              <td class="text-nowrap"><%= customer.last_order_at ? "#{time_ago_in_words(customer.last_order_at)} ago" : "—" %></td>
+              <td class="text-nowrap small text-body-secondary"><%= l(customer.created_at.to_date, format: :long) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3"><%= paginate @customers %></div>
+  <% elsif filtering %>
+    <p class="text-body-secondary text-center py-4 mb-0">No customers match.</p>
+  <% else %>
+    <p class="text-body-secondary text-center py-4 mb-0">No customers yet. People who sign up on your store will show up here.</p>
+  <% end %>
+</section>

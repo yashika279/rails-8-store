@@ -28,7 +28,7 @@
     </span>
   </div>
   <div class="admin-stat">
-    <span class="admin-stat-label">Customers</span>
+    <span class="admin-stat-label"><%= link_to "Customers", admin_customers_path, class: "link-secondary" %></span>
     <span class="admin-stat-value"><%= @stats[:customers] %></span>
   </div>
 </div>

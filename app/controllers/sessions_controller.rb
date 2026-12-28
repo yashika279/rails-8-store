@@ -7,6 +7,8 @@ class SessionsController < ApplicationController
 
   def create
     if user = User.authenticate_by(params.permit(:email_address, :password))
+      return redirect_to(new_session_path, alert: "This account has been blocked. Please contact the store.") if user.blocked?
+
       start_new_session_for user
       redirect_to after_authentication_url
     else

@@ -1,0 +1,137 @@
+<% name = @customer.name.presence || @customer.email_address %>
+<% content_for :title, name %>
+<% spent = @counted_orders.sum(&:total_amount) %>
+
+<div class="admin-page-header">
+  <%= link_to admin_customers_path, class: "small text-body-secondary" do %><i class="bi bi-arrow-left"></i> Customers<% end %>
+  <h1 class="d-flex align-items-center gap-2">
+    <%= name %>
+    <% if @customer.blocked? %><span class="badge text-bg-danger fs-6">Blocked</span><% end %>
+  </h1>
+  <p class="text-body-secondary mb-0">
+    Customer since <%= l(@customer.created_at.to_date, format: :long) %>
+    · <%= @last_seen_at ? "last signed in #{time_ago_in_words(@last_seen_at)} ago" : "not signed in now" %>
+  </p>
+</div>
+
+<div class="admin-stats">
+  <div class="admin-stat">
+    <span class="admin-stat-label">Orders</span>
+    <span class="admin-stat-value"><%= @orders.size %></span>
+    <% cancelled = @orders.count(&:cancelled?) %>
+    <% if cancelled.positive? %><span class="admin-stat-hint"><%= cancelled %> cancelled</span><% end %>
+  </div>
+  <div class="admin-stat">
+    <span class="admin-stat-label">Total spent</span>
+    <span class="admin-stat-value"><%= inr(spent) %></span>
+    <span class="admin-stat-hint">Excluding cancelled orders</span>
+  </div>
+  <div class="admin-stat">
+    <span class="admin-stat-label">Average order</span>
+    <span class="admin-stat-value"><%= @counted_orders.any? ? inr(spent / @counted_orders.size) : "—" %></span>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8 d-flex flex-column gap-3">
+    <section class="admin-panel" id="customer-orders">
+      <h2>Orders</h2>
+      <% if @orders.any? %>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Order</th><th>Placed</th><th class="text-end">Items</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+            <tbody>
+              <% @orders.each do |order| %>
+                <tr>
+                  <td><%= link_to "##{order.id}", admin_order_path(order) %></td>
+                  <td class="text-nowrap"><%= l(order.created_at, format: :short) %></td>
+                  <td class="text-end"><%= order.item_count %></td>
+                  <td class="text-end text-nowrap"><%= inr(order.total_amount) %></td>
+                  <td><%= order_status_badge(order.status) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-body-secondary mb-0">No orders yet.</p>
+      <% end %>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Wish list and cart</h2>
+      <% wished = @customer.wishlists.includes(:product).map(&:product) %>
+      <% in_cart = @customer.cart&.cart_items&.includes(:product) || [] %>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <h3 class="h6 text-body-secondary">Wish list (<%= wished.size %>)</h3>
+          <ul class="list-unstyled small mb-0">
+            <% wished.first(8).each do |product| %>
+              <li><%= link_to product.title, edit_admin_product_path(product) %></li>
+            <% end %>
+            <% if wished.empty? %><li class="text-body-secondary">Empty</li><% end %>
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6 text-body-secondary">In cart now (<%= in_cart.sum(&:quantity) %>)</h3>
+          <ul class="list-unstyled small mb-0">
+            <% in_cart.first(8).each do |item| %>
+              <li><%= item.quantity %> × <%= link_to item.product.title, edit_admin_product_path(item.product) %></li>
+            <% end %>
+            <% if in_cart.empty? %><li class="text-body-secondary">Empty</li><% end %>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Staff note</h2>
+      <%= form_with model: @customer, url: admin_customer_path(@customer), method: :patch do |form| %>
+        <%= form.text_area :admin_note, rows: 3, class: "form-control mb-2", placeholder: "Only staff can see this",
+                           aria: { label: "Staff note" } %>
+        <%= form.submit "Save note", class: "btn btn-sm btn-outline-dark" %>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="col-xl-4 d-flex flex-column gap-3">
+    <section class="admin-panel">
+      <h2>Contact</h2>
+      <div><%= mail_to @customer.email_address %></div>
+      <% if @customer.phone.present? %>
+        <div><%= link_to @customer.phone, "tel:#{@customer.phone}" %></div>
+      <% end %>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Addresses</h2>
+      <% addresses = @customer.addresses.sort_by { it.default? ? 0 : 1 } %>
+      <% if addresses.any? %>
+        <ul class="list-unstyled mb-0 admin-list">
+          <% addresses.each do |address| %>
+            <li class="d-block">
+              <%= address.full_name %>
+              <% if address.default? %><span class="badge text-bg-light border ms-1">Default</span><% end %>
+              <div class="small text-body-secondary"><%= address.one_line %></div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-body-secondary mb-0">No saved addresses.</p>
+      <% end %>
+    </section>
+
+    <section class="admin-panel" id="account-actions">
+      <h2>Account</h2>
+      <% if @customer.blocked? %>
+        <p class="small text-body-secondary">Blocked <%= l(@customer.blocked_at, format: :short) %>. They can't sign in or place orders.</p>
+        <%= button_to "Unblock", unblock_admin_customer_path(@customer), class: "btn btn-outline-dark w-100" %>
+      <% else %>
+        <%= button_to "Send password reset email", password_reset_admin_customer_path(@customer),
+                      class: "btn btn-outline-dark w-100 mb-2" %>
+        <%= button_to "Block customer", block_admin_customer_path(@customer), class: "btn btn-outline-danger w-100",
+                      data: { turbo_confirm: "Block #{name}? They'll be signed out and won't be able to sign in or order until you unblock them." } %>
+      <% end %>
+    </section>
+  </div>
+</div>

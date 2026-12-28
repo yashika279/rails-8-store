@@ -11,15 +11,10 @@ module Admin
         products: Product.count,
         out_of_stock: Product.where(inventory_count: ..0).count,
         low_stock: Product.where(inventory_count: 1..LOW_STOCK).count,
-        customers: customers.count
+        customers: User.customers.count
       }
       @recent_orders = Order.includes(:user).order(created_at: :desc).limit(RECENT_ORDERS)
       @low_stock_products = Product.where(inventory_count: ..LOW_STOCK).order(:inventory_count, :title).limit(8)
     end
-
-    private
-      def customers
-        User.where.not(id: User.with_role(:admin).select(:id))
-      end
   end
 end
