@@ -57,7 +57,7 @@
           <% if user.has_role?(:admin) %>
             <div class="dropdown-divider"></div>
             <%= link_to admin_root_path, class: "dropdown-item" do %><i class="bi bi-speedometer2 me-2"></i>Store admin<% end %>
-            <%= link_to new_product_path, class: "dropdown-item" do %><i class="bi bi-plus-square me-2"></i>Add a Product<% end %>
+            <%= link_to new_admin_product_path, class: "dropdown-item" do %><i class="bi bi-plus-square me-2"></i>Add a Product<% end %>
           <% end %>
           <div class="dropdown-divider"></div>
           <%= button_to session_path, method: :delete, class: "dropdown-item" do %><i class="bi bi-box-arrow-right me-2"></i>Sign Out<% end %>

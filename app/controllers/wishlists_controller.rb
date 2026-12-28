@@ -4,7 +4,7 @@ class WishlistsController < ApplicationController
 
   def create
     if params[:product_id].present?
-      product = Product.find(params[:product_id])
+      product = Product.published.find(params[:product_id])
       current_user.wishlists.find_or_create_by!(product: product)
       redirect_to wishlists_path, notice: "Added to your Wish List"
       return

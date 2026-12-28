@@ -1,0 +1,100 @@
+<% content_for :title, "Products" %>
+
+<div class="admin-page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+  <div>
+    <h1>Products</h1>
+    <p class="text-body-secondary mb-0"><%= pluralize(@products.total_count, "product") %><%= " match your filters" if params.values_at(:q, :category_id, :stock, :status).any?(&:present?) %></p>
+  </div>
+  <%= link_to new_admin_product_path, class: "btn btn-primary" do %>
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add product
+  <% end %>
+</div>
+
+<section class="admin-panel">
+  <%= form_with url: admin_products_path, method: :get, class: "admin-filters", data: { turbo_action: "advance" } do |form| %>
+    <%= form.search_field :q, value: params[:q], placeholder: "Search title, SKU or brand",
+                          class: "form-control", aria: { label: "Search products" } %>
+    <%= form.select :category_id, options_from_collection_for_select(@categories, :id, :name, params[:category_id]),
+                    { include_blank: "All categories" }, class: "form-select", aria: { label: "Category" } %>
+    <%= form.select :stock, options_for_select([ [ "In stock", "in" ], [ "Low (1–5)", "low" ], [ "Out of stock", "out" ] ], params[:stock]),
+                    { include_blank: "Any stock" }, class: "form-select", aria: { label: "Stock" } %>
+    <%= form.select :status, options_for_select([ [ "In the shop", "published" ], [ "Hidden", "hidden" ] ], params[:status]),
+                    { include_blank: "Any status" }, class: "form-select", aria: { label: "Status" } %>
+    <%= form.submit "Filter", class: "btn btn-outline-dark", name: nil %>
+    <% if params.values_at(:q, :category_id, :stock, :status).any?(&:present?) %>
+      <%= link_to "Clear", admin_products_path, class: "btn btn-link" %>
+    <% end %>
+  <% end %>
+
+  <% if @products.any? %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 admin-products">
+        <thead>
+          <tr>
+            <th colspan="2">Product</th>
+            <th>Category</th>
+            <th class="text-end">Price</th>
+            <th class="text-end">Stock</th>
+            <th>Status</th>
+            <th><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @products.each do |product| %>
+            <tr id="<%= dom_id(product) %>">
+              <td class="admin-product-thumb">
+                <% if product.cover_image.present? %>
+                  <%= image_tag product.cover_image, alt: "", loading: "lazy" %>
+                <% else %>
+                  <i class="bi bi-image" aria-hidden="true"></i>
+                <% end %>
+              </td>
+              <td>
+                <%= link_to product.title, edit_admin_product_path(product), class: "fw-semibold" %>
+                <div class="small text-body-secondary"><%= [ product.sku, product.brand ].compact_blank.join(" · ") %></div>
+              </td>
+              <td><%= product.category.name %></td>
+              <td class="text-end text-nowrap">
+                <%= inr(product.price) %>
+                <% if product.discount_percentage.to_f.positive? %>
+                  <div class="small text-success"><%= product.discount_percentage.to_f.round(2).to_s.delete_suffix(".0") %>% off</div>
+                <% end %>
+              </td>
+              <td class="text-end">
+                <% if product.inventory_count <= 0 %>
+                  <span class="badge text-bg-danger">Out</span>
+                <% elsif product.inventory_count <= 5 %>
+                  <span class="badge text-bg-warning"><%= product.inventory_count %></span>
+                <% else %>
+                  <%= product.inventory_count %>
+                <% end %>
+              </td>
+              <td>
+                <% if product.published? %>
+                  <span class="badge text-bg-success">In the shop</span>
+                <% else %>
+                  <span class="badge text-bg-secondary">Hidden</span>
+                <% end %>
+              </td>
+              <td class="text-end text-nowrap">
+                <%= button_to (product.published? ? "Hide" : "Show in shop"),
+                              admin_product_path(product, product: { published: !product.published? }),
+                              method: :patch, class: "btn btn-sm btn-outline-secondary", form_class: "d-inline" %>
+                <%= link_to "Edit", edit_admin_product_path(product), class: "btn btn-sm btn-outline-dark" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3"><%= paginate @products %></div>
+  <% elsif Product.none? %>
+    <div class="text-center py-5">
+      <i class="bi bi-box-seam fs-1 text-body-secondary" aria-hidden="true"></i>
+      <p class="mt-2 mb-3">Your store has no products yet.</p>
+      <%= link_to "Add your first product", new_admin_product_path, class: "btn btn-primary" %>
+    </div>
+  <% else %>
+    <p class="text-body-secondary mb-0 py-4 text-center">No products match these filters.</p>
+  <% end %>
+</section>

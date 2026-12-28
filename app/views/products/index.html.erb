@@ -29,7 +29,7 @@
     </button>
 
     <% if authenticated? && current_user.has_role?(:admin) %>
-      <%= link_to new_product_path, class: "btn btn-sm btn-outline-dark" do %>
+      <%= link_to new_admin_product_path, class: "btn btn-sm btn-outline-dark" do %>
         <i class="bi bi-plus-lg"></i> New Product
       <% end %>
     <% end %>

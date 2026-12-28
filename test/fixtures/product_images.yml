@@ -2,8 +2,8 @@
 
 one:
   product: one
-  image_url: MyString
+  image_url: https://images.example.com/basic-tee.jpg
 
 two:
   product: two
-  image_url: MyString
+  image_url: https://images.example.com/classic-hoodie.jpg

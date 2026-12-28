@@ -32,6 +32,11 @@ module ProductsHelper
     current_filters.except("query", "sort").any?
   end
 
+  # A src for an image that is either an uploaded photo or a URL string.
+  def product_image_src(image)
+    image.is_a?(String) ? image : rails_blob_path(image, only_path: true)
+  end
+
   def next_page_url(products)
     url_for(current_filters.merge(page: products.next_page, format: :turbo_stream, only_path: true))
   end

@@ -13,8 +13,8 @@
         <% product = cart_item.product %>
         <div id="<%= dom_id(cart_item) %>" class="cart-item">
           <%= link_to product_path(product), class: "cart-item-image" do %>
-            <% if product.thumbnail.present? %>
-              <%= image_tag product.thumbnail, alt: product.title %>
+            <% if product.cover_image.present? %>
+              <%= image_tag product.cover_image, alt: product.title %>
             <% end %>
           <% end %>
 
@@ -85,7 +85,7 @@
       <% @saved_items.each do |saved| %>
         <div id="<%= dom_id(saved) %>" class="saved-card">
           <%= link_to product_path(saved.product), class: "saved-card-image" do %>
-            <%= image_tag saved.product.thumbnail, alt: saved.product.title if saved.product.thumbnail.present? %>
+            <%= image_tag saved.product.cover_image, alt: saved.product.title if saved.product.cover_image.present? %>
           <% end %>
           <%= link_to saved.product.title, product_path(saved.product), class: "saved-card-title" %>
           <div class="fw-bold"><%= inr(saved.product.discounted_price) %></div>

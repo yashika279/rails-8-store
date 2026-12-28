@@ -1,5 +1,10 @@
 class Product < ApplicationRecord
+  PHOTO_TYPES = %w[image/jpeg image/png image/webp].freeze
+  MAX_PHOTO_SIZE = 5.megabytes
+  MAX_PHOTOS = 10
+
   has_rich_text :description
+  has_many_attached :photos # uploaded in the admin area; shown before image URLs
 
   belongs_to :category
   has_one :product_dimension, dependent: :destroy
@@ -9,6 +14,7 @@ class Product < ApplicationRecord
   has_many :product_tags, dependent: :destroy
   has_many :tags, through: :product_tags
   has_many :cart_items, dependent: :destroy
+  has_many :wishlists, dependent: :destroy
   has_many :order_items, dependent: :restrict_with_exception
   has_many :subscribers, dependent: :destroy
 
@@ -18,6 +24,10 @@ class Product < ApplicationRecord
   validates :discount_percentage,
             numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 },
             allow_nil: true
+  validate :photos_acceptable
+
+  # Hidden products (published: false) stay in old orders but not in the shop.
+  scope :published, -> { where(published: true) }
 
   after_update_commit :notify_subscribers, if: :back_in_stock?
 
@@ -41,7 +51,8 @@ class Product < ApplicationRecord
       title: title,
       description: description.to_plain_text,
       category: category&.name,
-      price: price
+      price: price,
+      published: published
     }
   end
 
@@ -162,8 +173,28 @@ class Product < ApplicationRecord
     price.to_d - discounted_price
   end
 
-  # All images for the gallery, thumbnail first, without duplicates.
-  def gallery_images
-    ([ thumbnail ] + product_images.map(&:image_url)).compact_blank.uniq
+  # Main image: the first uploaded photo, else the thumbnail URL. An
+  # attachment or a URL string; image_tag takes both.
+  def cover_image
+    photos.first || thumbnail.presence
   end
+
+  # Every image for the gallery: uploaded photos, then the thumbnail and other
+  # image URLs, without duplicates.
+  def gallery_images
+    photos.to_a + ([ thumbnail ] + product_images.map(&:image_url)).compact_blank.uniq
+  end
+
+  private
+    def photos_acceptable
+      errors.add(:photos, "can be at most #{MAX_PHOTOS}") if photos.size > MAX_PHOTOS
+      photos.each do |photo|
+        unless photo.blob.content_type.in?(PHOTO_TYPES)
+          errors.add(:photos, "must be JPEG, PNG or WebP (#{photo.filename} isn't)")
+        end
+        if photo.blob.byte_size > MAX_PHOTO_SIZE
+          errors.add(:photos, "must be under #{MAX_PHOTO_SIZE / 1.megabyte} MB (#{photo.filename} is bigger)")
+        end
+      end
+    end
 end
