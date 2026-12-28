@@ -9,7 +9,7 @@
       <% product = wishlist.product %>
       <div id="<%= dom_id(wishlist) %>" class="list-row">
         <%= link_to product_path(product), class: "list-row-image" do %>
-          <%= image_tag product.thumbnail, alt: product.title if product.thumbnail.present? %>
+          <%= image_tag product.cover_image, alt: product.title if product.cover_image.present? %>
         <% end %>
 
         <div class="list-row-body">

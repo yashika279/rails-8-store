@@ -9,8 +9,16 @@
 # After adding a migration: `bin/rails db:migrate` (updates db/schema.rb from
 # the template database), then `bin/rails tenants:migrate`.
 namespace :tenants do
+  # Asks the platform; a clear message instead of a stack trace when it's down.
+  def from_platform
+    yield Platform.client
+  rescue Platform::Unavailable => error
+    abort "Can't reach the platform (#{Rails.configuration.x.platform.url}): #{error.message}\n" \
+          "Start the platform console (super-app) and try again."
+  end
+
   def each_tenant(include_missing: false)
-    Platform.client.tenants.reject(&:archived?).each do |tenant|
+    from_platform(&:tenants).reject(&:archived?).each do |tenant|
       exists = TenantDatabase.exists?(tenant)
       next unless exists || include_missing
 
@@ -19,7 +27,7 @@ namespace :tenants do
   end
 
   def find_tenant!(slug)
-    tenant = Platform.client.tenant(slug.to_s) || abort("No tenant #{slug.inspect} on the platform")
+    tenant = from_platform { it.tenant(slug.to_s) } || abort("No tenant #{slug.inspect} on the platform")
     abort("#{tenant.slug} is archived") if tenant.archived?
     tenant
   end

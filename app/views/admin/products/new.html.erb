@@ -1,0 +1,8 @@
+<% content_for :title, "Add product" %>
+
+<div class="admin-page-header">
+  <%= link_to admin_products_path, class: "small text-body-secondary" do %><i class="bi bi-arrow-left"></i> Products<% end %>
+  <h1>Add product</h1>
+</div>
+
+<%= render "form", product: @product %>

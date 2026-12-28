@@ -9,7 +9,7 @@ Rails.application.routes.draw do
 
   # Called by the platform console to set up a tenant's store (token-protected)
   post "internal/tenants/:slug/provision", to: "internal/provisionings#create", as: :internal_tenant_provision
-  resources :products do
+  resources :products, only: %i[ index show ] do
     resources :subscribers, only: [ :create ]
   end
   resource :unsubscribe, only: [ :show ]
@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   # The store owner's admin area (admins of this store only)
   namespace :admin do
     root "dashboard#show"
+    resources :products, except: :show
   end
   get "/search", to: "products#search"
 

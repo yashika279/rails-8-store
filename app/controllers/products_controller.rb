@@ -1,7 +1,6 @@
 class ProductsController < ApplicationController
   allow_unauthenticated_access only: %i[ index show search ]
-  require_admin only: %i[ new create edit update destroy ]
-  before_action :set_product, only: %i[ show edit update destroy ]
+  before_action :set_product, only: :show
   before_action :page_unless_scrolling, only: %i[ index search ]
 
   PER_PAGE = 20
@@ -10,49 +9,20 @@ class ProductsController < ApplicationController
   DISCOUNTED_PRICE_SQL = "(products.price * (1 - COALESCE(products.discount_percentage, 0) / 100.0))".freeze
 
   def index
-    @products = filtered(Product.includes(:category, :reviews)).page(params[:page]).per(PER_PAGE)
+    @products = filtered(shop_products).page(params[:page]).per(PER_PAGE)
   end
 
   def show
-  end
-
-  def new
-    @product = Product.new
-  end
-
-  def create
-    @product = Product.new(product_params)
-    if @product.save
-      redirect_to @product, notice: "Product created successfully."
-    else
-      render :new, status: :unprocessable_entity
-    end
-  end
-
-  def edit
-  end
-
-  def update
-    if @product.update(product_params)
-      redirect_to @product, notice: "Product updated successfully."
-    else
-      render :edit, status: :unprocessable_entity
-    end
-  end
-
-  def destroy
-    @product.destroy
-    redirect_to products_path, notice: "Product deleted."
   end
 
   def search
     query = params[:query].to_s.strip
 
     @products = if query.blank?
-      filtered(Product.includes(:category, :reviews))
+      filtered(shop_products)
         .page(params[:page]).per(PER_PAGE)
     elsif searchkick_usable?
-      Product.search(query, page: params[:page], per_page: PER_PAGE)
+      Product.search(query, where: { published: true }, page: params[:page], per_page: PER_PAGE)
     else
       results = database_search(query)
 
@@ -80,8 +50,13 @@ class ProductsController < ApplicationController
     request.format = :html unless params[:format] == "turbo_stream"
   end
 
+  # What customers can see: published products only.
+  def shop_products
+    Product.published.includes(:category, :reviews).with_attached_photos
+  end
+
   def set_product
-    @product = Product.includes(:reviews, :product_images, :category).find(params[:id])
+    @product = Product.published.includes(:reviews, :product_images, :category).with_attached_photos.find(params[:id])
   end
 
   # OpenSearch only handles the plain query; when filters or sorting are
@@ -94,7 +69,7 @@ class ProductsController < ApplicationController
   end
 
   def database_search(query)
-    scope = Product.includes(:category, :reviews).keyword_search(query)
+    scope = shop_products.keyword_search(query)
     scope = scope.order_by_search_relevance(query) if params[:sort].blank?
     filtered(scope).page(params[:page]).per(PER_PAGE)
   end
@@ -134,20 +109,5 @@ class ProductsController < ApplicationController
     else
       scope.order(:id) # tie-breaker after any relevance ordering
     end
-  end
-
-  def product_params
-    params.expect(product: [
-      :title,
-      :description,
-      :inventory_count,
-      :price,
-      :discount_percentage,
-      :sku,
-      :brand,
-      :category_id,
-      :thumbnail,
-      :availability_status
-    ])
   end
 end

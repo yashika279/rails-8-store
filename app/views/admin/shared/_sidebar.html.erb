@@ -15,11 +15,12 @@
 
       <nav class="admin-nav">
         <%= admin_nav_link "Dashboard", admin_root_path, icon: "speedometer2", exact: true %>
+        <%= admin_nav_link "Products", admin_products_path, icon: "box-seam" %>
       </nav>
 
       <div class="admin-nav-section">Shortcuts</div>
       <nav class="admin-nav">
-        <%= link_to new_product_path, class: "admin-nav-link" do %>
+        <%= link_to new_admin_product_path, class: "admin-nav-link" do %>
           <i class="bi bi-plus-square" aria-hidden="true"></i><span>Add a product</span>
         <% end %>
         <%= link_to root_path, class: "admin-nav-link", target: "_blank", rel: "noopener" do %>

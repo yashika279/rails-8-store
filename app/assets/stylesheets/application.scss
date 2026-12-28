@@ -1299,3 +1299,52 @@ a:hover { text-decoration: underline; }
 .admin-panel .table {
   --bs-table-bg: transparent;
 }
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  .form-control { flex: 1 1 14rem; }
+  .form-select { flex: 0 1 11rem; }
+}
+
+.admin-product-thumb {
+  width: 3.5rem;
+
+  img, i {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    border-radius: 0.35rem;
+    background: #f7f7f7;
+    color: $text-muted;
+  }
+}
+
+.admin-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border: 1px solid $border-color;
+    border-radius: 0.4rem;
+    background: #f7f7f7;
+  }
+}
+
+.admin-danger-zone { border-color: rgba(220, 53, 69, 0.35); }

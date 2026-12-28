@@ -4,7 +4,7 @@ class CartItemsController < ApplicationController
 
   def create
     cart = Current.user.cart || Current.user.create_cart
-    product = Product.find(params[:product_id])
+    product = Product.published.find(params[:product_id])
 
     if product.inventory_count.to_i <= 0
       redirect_back fallback_location: products_path, alert: "This product is out of stock."

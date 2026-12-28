@@ -67,7 +67,7 @@
         <ul class="list-unstyled mb-0 admin-list">
           <% @low_stock_products.each do |product| %>
             <li>
-              <%= link_to product.title, edit_product_path(product) %>
+              <%= link_to product.title, edit_admin_product_path(product) %>
               <% if product.inventory_count.to_i <= 0 %>
                 <span class="badge text-bg-danger">Out of stock</span>
               <% else %>
@@ -78,7 +78,7 @@
         </ul>
       <% elsif @stats[:products].zero? %>
         <p class="text-body-secondary mb-2">Your store has no products yet.</p>
-        <%= link_to "Add your first product", new_product_path, class: "btn btn-sm btn-primary" %>
+        <%= link_to "Add your first product", new_admin_product_path, class: "btn btn-sm btn-primary" %>
       <% else %>
         <p class="text-body-secondary mb-0">Everything is well stocked.</p>
       <% end %>

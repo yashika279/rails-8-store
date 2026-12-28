@@ -1,0 +1,113 @@
+<%= form_with model: [ :admin, product ], class: "admin-product-form" do |form| %>
+  <% if product.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <strong>Please fix <%= product.errors.count == 1 ? "this" : "these" %>:</strong>
+      <ul class="mb-0">
+        <% product.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-xl-8 d-flex flex-column gap-3">
+      <section class="admin-panel">
+        <h2>Details</h2>
+        <div class="mb-3">
+          <%= form.label :title, class: "form-label" %>
+          <%= form.text_field :title, class: "form-control", required: true %>
+        </div>
+        <div>
+          <%= form.label :description, class: "form-label" %>
+          <%= form.rich_textarea :description %>
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Photos</h2>
+        <% if product.persisted? && product.photos.attached? %>
+          <div class="admin-photo-grid mb-3">
+            <% product.photos.each do |photo| %>
+              <% next unless photo.persisted? %>
+              <label class="admin-photo">
+                <%= image_tag photo, alt: photo.filename.to_s %>
+                <span class="form-check">
+                  <%= check_box_tag "remove_photo_ids[]", photo.id, false, id: "remove_photo_#{photo.id}", class: "form-check-input" %>
+                  <span class="form-check-label small">Remove</span>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
+        <%= form.label :photos, (product.photos.attached? ? "Add more photos" : "Upload photos"), class: "form-label" %>
+        <%= form.file_field :photos, multiple: true, accept: Product::PHOTO_TYPES.join(","), class: "form-control" %>
+        <div class="form-text">JPEG, PNG or WebP, up to <%= Product::MAX_PHOTO_SIZE / 1.megabyte %> MB each. The first photo is the main image.</div>
+
+        <div class="mt-3">
+          <%= form.label :thumbnail, "Or an image link", class: "form-label" %>
+          <%= form.url_field :thumbnail, class: "form-control", placeholder: "https://…" %>
+          <div class="form-text">Used when there are no uploaded photos.</div>
+        </div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Price and stock</h2>
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <%= form.label :price, "Price (₹)", class: "form-label" %>
+            <%= form.number_field :price, class: "form-control", step: 0.01, min: 0, required: true %>
+          </div>
+          <div class="col-sm-4">
+            <%= form.label :discount_percentage, "Discount (%)", class: "form-label" %>
+            <%= form.number_field :discount_percentage, class: "form-control", step: 0.01, min: 0, max: 100 %>
+          </div>
+          <div class="col-sm-4">
+            <%= form.label :inventory_count, "In stock", class: "form-label" %>
+            <%= form.number_field :inventory_count, class: "form-control", min: 0, required: true %>
+          </div>
+          <div class="col-sm-4">
+            <%= form.label :sku, "SKU", class: "form-label" %>
+            <%= form.text_field :sku, class: "form-control" %>
+          </div>
+          <div class="col-sm-4">
+            <%= form.label :brand, class: "form-label" %>
+            <%= form.text_field :brand, class: "form-control" %>
+          </div>
+          <div class="col-sm-4">
+            <%= form.label :availability_status, "Availability note", class: "form-label" %>
+            <%= form.text_field :availability_status, class: "form-control", placeholder: "e.g. Ships in 2 days" %>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-xl-4 d-flex flex-column gap-3">
+      <section class="admin-panel">
+        <h2>Visibility</h2>
+        <div class="form-check form-switch">
+          <%= form.check_box :published, class: "form-check-input", role: "switch" %>
+          <%= form.label :published, "Show in shop", class: "form-check-label" %>
+        </div>
+        <div class="form-text">Hidden products stay in past orders but customers can't find or buy them.</div>
+      </section>
+
+      <section class="admin-panel">
+        <h2>Category</h2>
+        <% categories = Category.order(:name) %>
+        <% if categories.any? %>
+          <%= form.label :category_id, "Choose a category", class: "form-label" %>
+          <%= form.collection_select :category_id, categories, :id, :name, { include_blank: "Select…" }, class: "form-select" %>
+          <%= label_tag :new_category_name, "or create a new one", class: "form-label mt-3" %>
+        <% else %>
+          <%= label_tag :new_category_name, "New category", class: "form-label" %>
+        <% end %>
+        <%= text_field_tag :new_category_name, params[:new_category_name], class: "form-control", placeholder: "e.g. Dog food" %>
+      </section>
+
+      <div class="d-grid">
+        <%= form.submit (product.persisted? ? "Save changes" : "Add product"), class: "btn btn-primary btn-lg" %>
+      </div>
+    </div>
+  </div>
+<% end %>

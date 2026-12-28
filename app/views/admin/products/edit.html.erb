@@ -1,0 +1,26 @@
+<% content_for :title, @product.title %>
+
+<div class="admin-page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+  <div>
+    <%= link_to admin_products_path, class: "small text-body-secondary" do %><i class="bi bi-arrow-left"></i> Products<% end %>
+    <h1><%= @product.title_was %></h1>
+  </div>
+  <% if @product.published_was %>
+    <%= link_to product_path(@product), class: "btn btn-outline-dark", target: "_blank", rel: "noopener" do %>
+      <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View in shop
+    <% end %>
+  <% end %>
+</div>
+
+<%= render "form", product: @product %>
+
+<section class="admin-panel admin-danger-zone mt-3">
+  <h2>Delete product</h2>
+  <% if @product.order_items.exists? %>
+    <p class="text-body-secondary mb-0">This product is in past orders, so it can't be deleted. To stop selling it, untick <strong>Show in shop</strong> above.</p>
+  <% else %>
+    <p class="text-body-secondary">Removes the product, its photos and reviews. This can't be undone.</p>
+    <%= button_to "Delete product", admin_product_path(@product), method: :delete,
+                  class: "btn btn-outline-danger", data: { turbo_confirm: "Delete #{@product.title_was}? This can't be undone." } %>
+  <% end %>
+</section>

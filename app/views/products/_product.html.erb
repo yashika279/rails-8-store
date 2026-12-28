@@ -3,8 +3,8 @@
 
 <article class="product-card">
   <%= link_to product_path(product), class: "product-card-image" do %>
-    <% if product.thumbnail.present? %>
-      <%= image_tag product.thumbnail, alt: product.title, loading: "lazy" %>
+    <% if product.cover_image.present? %>
+      <%= image_tag product.cover_image, alt: product.title, loading: "lazy" %>
     <% else %>
       <i class="bi bi-image text-muted fs-1"></i>
     <% end %>

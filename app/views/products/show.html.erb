@@ -19,7 +19,7 @@
       <div class="pdp-thumbs">
         <% images.each_with_index do |src, i| %>
           <button type="button" class="pdp-thumb <%= "active" if i.zero? %>"
-                  data-gallery-target="thumb" data-src="<%= src %>"
+                  data-gallery-target="thumb" data-src="<%= product_image_src(src) %>"
                   data-action="mouseenter->gallery#show click->gallery#show"
                   aria-label="Show image <%= i + 1 %>">
             <%= image_tag src, alt: "", loading: "lazy" %>
@@ -105,10 +105,7 @@
     <% if authenticated? && current_user.has_role?(:admin) %>
       <div class="admin-actions">
         <span class="small text-muted me-2"><i class="bi bi-shield-lock"></i> Admin</span>
-        <%= link_to "Edit", edit_product_path(@product), class: "btn btn-sm btn-outline-dark" %>
-        <%= button_to "Delete", @product, method: :delete, form_class: "d-inline",
-                      class: "btn btn-sm btn-outline-danger",
-                      data: { turbo_confirm: "Are you sure?" } %>
+        <%= link_to "Edit in store admin", edit_admin_product_path(@product), class: "btn btn-sm btn-outline-dark" %>
       </div>
     <% end %>
   </div>
