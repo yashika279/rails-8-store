@@ -16,7 +16,7 @@
     <% @addresses.each do |address| %>
       <div id="<%= dom_id(address) %>" class="address-card <%= "is-default" if address.default? %>">
         <% if address.default? %>
-          <div class="address-card-default">Default: <span class="logo-text">my<strong>store</strong></span></div>
+          <div class="address-card-default">Default: <span class="logo-text"><%= store_name %></span></div>
         <% end %>
 
         <div class="address-card-body">

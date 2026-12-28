@@ -1144,3 +1144,158 @@ a:hover { text-decoration: underline; }
 }
 
 .auth-secondary { font-size: 0.85rem; }
+
+/* ---------- Store admin (/admin) ---------- */
+
+.admin-body {
+  background: #f4f5f7;
+}
+
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  flex: 0 0 15.5rem;
+  background: #131921; // Bootstrap makes .offcanvas-lg transparent on lg+, so the colour lives here
+
+  @include media-breakpoint-down(lg) {
+    flex: 0 0 0;
+  }
+}
+
+.admin-drawer {
+  --bs-offcanvas-width: 15.5rem;
+  --bs-offcanvas-bg: #131921;
+  color: #fff;
+
+  @include media-breakpoint-up(lg) {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+.admin-brand {
+  display: block;
+  padding: 1.25rem 1.25rem 1rem;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &:hover { color: #fff; text-decoration: none; }
+
+  small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: rgba(#fff, 0.6);
+  }
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0.75rem;
+}
+
+.admin-nav-section {
+  padding: 1.25rem 1.5rem 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(#fff, 0.45);
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.4rem;
+  color: rgba(#fff, 0.8);
+
+  &:hover { color: #fff; background: rgba(#fff, 0.08); text-decoration: none; }
+  &.active { color: #fff; background: rgba(#fff, 0.14); }
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid $border-color;
+}
+
+.admin-topbar-title {
+  font-weight: 600;
+}
+
+.admin-content {
+  padding: 1.5rem;
+  max-width: 80rem;
+}
+
+.admin-page-header {
+  margin-bottom: 1.25rem;
+
+  h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-stat,
+.admin-panel {
+  background: #fff;
+  border: 1px solid $border-color;
+  border-radius: 0.6rem;
+}
+
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.25rem;
+}
+
+.admin-stat-label { font-size: 0.8rem; color: $text-muted; }
+.admin-stat-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.admin-stat-hint { font-size: 0.75rem; color: $text-muted; }
+
+.admin-panel {
+  padding: 1.25rem;
+
+  h2 { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; }
+}
+
+.admin-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid $border-color;
+
+  &:last-child { border-bottom: 0; }
+}
+
+.admin-panel .table {
+  --bs-table-bg: transparent;
+}

@@ -56,6 +56,7 @@
           <%= link_to addresses_path, class: "dropdown-item" do %><i class="bi bi-geo-alt me-2"></i>Your Addresses<% end %>
           <% if user.has_role?(:admin) %>
             <div class="dropdown-divider"></div>
+            <%= link_to admin_root_path, class: "dropdown-item" do %><i class="bi bi-speedometer2 me-2"></i>Store admin<% end %>
             <%= link_to new_product_path, class: "dropdown-item" do %><i class="bi bi-plus-square me-2"></i>Add a Product<% end %>
           <% end %>
           <div class="dropdown-divider"></div>
