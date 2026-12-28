@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     resources :products, except: :show
+    resources :orders, only: %i[ index show update ] do
+      patch :status, on: :member
+    end
   end
   get "/search", to: "products#search"
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_090237) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_104559) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -119,6 +119,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_090237) do
     t.decimal "total_amount"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.string "carrier"
+    t.string "tracking_number"
+    t.datetime "shipped_at"
+    t.datetime "delivered_at"
+    t.datetime "cancelled_at"
+    t.string "cancel_reason"
+    t.text "admin_note"
+    t.index ["created_at"], name: "index_orders_on_created_at"
+    t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 

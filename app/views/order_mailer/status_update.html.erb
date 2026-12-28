@@ -1,0 +1,22 @@
+<p>Hi <%= @order.shipping_name %>,</p>
+
+<% case @order.status %>
+<% when "shipped" %>
+  <p>Good news: your order #<%= @order.id %> has shipped.</p>
+  <% if @order.tracking_number.present? %>
+    <p>Courier: <%= @order.carrier.presence || "—" %><br>Tracking number: <strong><%= @order.tracking_number %></strong></p>
+  <% end %>
+<% when "delivered" %>
+  <p>Your order #<%= @order.id %> was delivered. We hope you enjoy it!</p>
+<% when "cancelled" %>
+  <p>Your order #<%= @order.id %> was cancelled<%= ": #{@order.cancel_reason}" if @order.cancel_reason.present? %>.</p>
+  <p>It was cash on delivery, so you haven't been charged.</p>
+<% end %>
+
+<ul>
+  <% @order.order_items.includes(:product).each do |item| %>
+    <li><%= item.quantity %> × <%= item.product.title %></li>
+  <% end %>
+</ul>
+
+<p><%= link_to "View your order", order_url(@order) %></p>

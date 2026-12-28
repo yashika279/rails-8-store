@@ -1,0 +1,140 @@
+<% content_for :title, "Order ##{@order.id}" %>
+
+<div class="admin-page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+  <div>
+    <%= link_to admin_orders_path, class: "small text-body-secondary" do %><i class="bi bi-arrow-left"></i> Orders<% end %>
+    <h1 class="d-flex align-items-center gap-2">Order #<%= @order.id %> <%= order_status_badge(@order.status) %></h1>
+    <p class="text-body-secondary mb-0">Placed <%= l(@order.created_at, format: :long) %> · Cash on delivery</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8 d-flex flex-column gap-3">
+    <% if @order.next_statuses.any? %>
+      <section class="admin-panel" id="order-actions">
+        <h2>Next step</h2>
+        <% if @order.can_move_to?(:confirmed) %>
+          <p class="text-body-secondary">Check the order and confirm it to start packing.</p>
+          <%= button_to "Confirm order", status_admin_order_path(@order, status: "confirmed"), method: :patch, class: "btn btn-primary" %>
+        <% elsif @order.can_move_to?(:shipped) %>
+          <%= form_with url: status_admin_order_path(@order), method: :patch, class: "row g-2 align-items-end" do |form| %>
+            <%= form.hidden_field :status, value: "shipped" %>
+            <div class="col-sm-4">
+              <%= form.label :carrier, "Courier", class: "form-label" %>
+              <%= form.text_field :carrier, class: "form-control", placeholder: "e.g. Delhivery", maxlength: 100 %>
+            </div>
+            <div class="col-sm-5">
+              <%= form.label :tracking_number, "Tracking number", class: "form-label" %>
+              <%= form.text_field :tracking_number, class: "form-control", maxlength: 100 %>
+            </div>
+            <div class="col-sm-3 d-grid">
+              <%= form.submit "Mark as shipped", class: "btn btn-primary" %>
+            </div>
+            <div class="form-text">Optional. The customer gets an email with the tracking details.</div>
+          <% end %>
+        <% elsif @order.can_move_to?(:delivered) %>
+          <p class="text-body-secondary">Shipped <%= time_ago_in_words(@order.shipped_at || @order.updated_at) %> ago. Mark it delivered once the courier confirms.</p>
+          <%= button_to "Mark as delivered", status_admin_order_path(@order, status: "delivered"), method: :patch, class: "btn btn-primary" %>
+        <% end %>
+
+        <% if @order.can_move_to?(:cancelled) %>
+          <details class="admin-cancel mt-3">
+            <summary>Cancel this order</summary>
+            <%= form_with url: status_admin_order_path(@order), method: :patch, class: "mt-2 input-group",
+                          data: { turbo_confirm: "Cancel order ##{@order.id}? The items go back in stock and the customer is emailed." } do |form| %>
+              <%= form.hidden_field :status, value: "cancelled" %>
+              <%= form.text_field :cancel_reason, class: "form-control", placeholder: "Reason (shown to the customer)", maxlength: 255,
+                                  aria: { label: "Reason for cancelling" } %>
+              <%= form.submit "Cancel order", class: "btn btn-outline-danger" %>
+            <% end %>
+          </details>
+        <% end %>
+      </section>
+    <% end %>
+
+    <section class="admin-panel">
+      <h2>Items</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th colspan="2">Product</th><th class="text-end">Price</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            <% @order.order_items.each do |item| %>
+              <tr>
+                <td class="admin-product-thumb">
+                  <% if item.product.cover_image.present? %>
+                    <%= image_tag item.product.cover_image, alt: "", loading: "lazy" %>
+                  <% else %>
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                  <% end %>
+                </td>
+                <td>
+                  <%= link_to item.product.title, edit_admin_product_path(item.product) %>
+                  <div class="small text-body-secondary"><%= item.product.sku %></div>
+                </td>
+                <td class="text-end text-nowrap"><%= inr(item.price) %></td>
+                <td class="text-end"><%= item.quantity %></td>
+                <td class="text-end text-nowrap"><%= inr(item.price.to_d * item.quantity) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot>
+            <tr><th colspan="4" class="text-end">Total</th><th class="text-end text-nowrap"><%= inr(@order.total_amount) %></th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Staff note</h2>
+      <%= form_with model: [ :admin, @order ] do |form| %>
+        <%= form.text_area :admin_note, rows: 3, class: "form-control mb-2", placeholder: "Only staff can see this",
+                           aria: { label: "Staff note" } %>
+        <%= form.submit "Save note", class: "btn btn-sm btn-outline-dark" %>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="col-xl-4 d-flex flex-column gap-3">
+    <section class="admin-panel">
+      <h2>Customer</h2>
+      <div><%= @order.user.name.presence || @order.shipping_name %></div>
+      <div><%= mail_to @order.customer_email %></div>
+      <div class="small text-body-secondary"><%= pluralize(@order.user.orders.count, "order") %> in total</div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Ship to</h2>
+      <address class="mb-0">
+        <%= @order.shipping_name %><br>
+        <%= @order.shipping_address_line_1 %><br>
+        <% if @order.shipping_address_line_2.present? %><%= @order.shipping_address_line_2 %><br><% end %>
+        <%= @order.shipping_city %>, <%= @order.shipping_state %> <%= @order.shipping_postal_code %><br>
+        <%= link_to @order.shipping_phone, "tel:#{@order.shipping_phone}" %>
+      </address>
+    </section>
+
+    <section class="admin-panel">
+      <h2>History</h2>
+      <ol class="admin-timeline">
+        <li><strong>Placed</strong> <span><%= l(@order.created_at, format: :short) %></span></li>
+        <% if @order.shipped_at %>
+          <li>
+            <strong>Shipped</strong> <span><%= l(@order.shipped_at, format: :short) %></span>
+            <% if @order.tracking_number.present? %>
+              <div class="small"><%= @order.carrier %> <%= @order.tracking_number %></div>
+            <% end %>
+          </li>
+        <% end %>
+        <% if @order.delivered_at %>
+          <li><strong>Delivered</strong> <span><%= l(@order.delivered_at, format: :short) %></span></li>
+        <% end %>
+        <% if @order.cancelled_at %>
+          <li class="text-danger">
+            <strong>Cancelled</strong> <span><%= l(@order.cancelled_at, format: :short) %></span>
+            <% if @order.cancel_reason.present? %><div class="small"><%= @order.cancel_reason %></div><% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  </div>
+</div>

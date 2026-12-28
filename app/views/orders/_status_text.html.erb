@@ -3,10 +3,13 @@
   <i class="bi bi-check2-circle"></i> Order confirmed · Arriving by <%= (order.created_at.to_date + ApplicationHelper::DELIVERY_ESTIMATE_DAYS).strftime("%A, %-d %B") %>
 <% when "shipped" %>
   <i class="bi bi-truck"></i> Shipped · On the way
+  <% if order.tracking_number.present? %>
+    <span class="small text-muted ms-1">(<%= [ order.carrier, order.tracking_number ].compact_blank.join(" ") %>)</span>
+  <% end %>
 <% when "delivered" %>
-  <i class="bi bi-house-check"></i> Delivered
+  <i class="bi bi-house-check"></i> Delivered<%= " on #{order.delivered_at.strftime("%-d %B")}" if order.delivered_at %>
 <% when "cancelled" %>
-  <i class="bi bi-x-circle"></i> Cancelled
+  <i class="bi bi-x-circle"></i> Cancelled<%= " · #{order.cancel_reason}" if order.cancel_reason.present? %>
 <% else %>
   <%= order.status.to_s.titleize %>
 <% end %>
