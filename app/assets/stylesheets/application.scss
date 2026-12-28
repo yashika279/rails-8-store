@@ -1408,3 +1408,23 @@ a:hover { text-decoration: underline; }
     span { color: $text-muted; font-size: 0.85rem; margin-left: 0.25rem; }
   }
 }
+
+/* ---------- Store-wide notice (announcement / orders paused) ---------- */
+.store-notice {
+  padding: 0.5rem 1rem;
+  background: #fff3cd;
+  border-bottom: 1px solid #ffe69c;
+  color: #664d03;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.store-notice-closed {
+  background: #f8d7da;
+  border-bottom-color: #f1aeb5;
+  color: #58151c;
+}
+
+.footer-address { white-space: normal; }
+
+.admin-settings { max-width: 52rem; }

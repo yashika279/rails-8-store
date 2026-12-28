@@ -1,0 +1,10 @@
+<%# Set by the store in /admin/settings %>
+<% settings = store_settings %>
+<% if !settings.accepting_orders? %>
+  <div class="store-notice store-notice-closed" role="status">
+    <i class="bi bi-pause-circle" aria-hidden="true"></i>
+    <%= settings.closed_message.presence || "We're not taking orders right now. Please check back soon." %>
+  </div>
+<% elsif settings.announcement.present? %>
+  <div class="store-notice" role="status"><%= settings.announcement %></div>
+<% end %>

@@ -78,6 +78,9 @@
             <% end %>
           </tbody>
           <tfoot>
+            <% if @order.delivery_fee.to_d.positive? %>
+              <tr><td colspan="4" class="text-end">Delivery</td><td class="text-end text-nowrap"><%= inr(@order.delivery_fee) %></td></tr>
+            <% end %>
             <tr><th colspan="4" class="text-end">Total</th><th class="text-end text-nowrap"><%= inr(@order.total_amount) %></th></tr>
           </tfoot>
         </table>

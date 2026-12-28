@@ -31,7 +31,7 @@
     <h2 class="h6 fw-bold">Order Summary</h2>
     <dl class="summary-rows">
       <dt>Item(s) Subtotal:</dt><dd><%= inr(items_total) %></dd>
-      <dt>Delivery:</dt><dd>FREE</dd>
+      <dt>Delivery:</dt><dd><%= delivery_fee_label(@order.delivery_fee) %></dd>
     </dl>
     <dl class="summary-rows summary-total">
       <dt>Grand Total:</dt><dd><%= inr(@order.total_amount) %></dd>
