@@ -2,19 +2,34 @@
 <% count = items.sum(&:quantity) %>
 <% savings = items.sum { |i| i.product.savings * i.quantity } %>
 
-<div class="free-delivery-note">
-  <i class="bi bi-check-circle-fill"></i>
-  Your order is eligible for <strong>FREE Delivery</strong>.
-</div>
+<% subtotal = cart.total_amount %>
+<% settings = store_settings %>
+<% problem = settings.checkout_problem(subtotal) %>
+
+<% if settings.free_delivery_for?(subtotal) %>
+  <div class="free-delivery-note">
+    <i class="bi bi-check-circle-fill"></i>
+    Your order is eligible for <strong>FREE Delivery</strong>.
+  </div>
+<% elsif (more = settings.amount_to_free_delivery(subtotal)) %>
+  <div class="small">Add <strong><%= inr(more) %></strong> more for <strong>FREE Delivery</strong>.</div>
+<% end %>
 
 <div class="subtotal-line mt-2">
-  Subtotal (<%= pluralize(count, "item") %>): <strong><%= inr(cart.total_amount) %></strong>
+  Subtotal (<%= pluralize(count, "item") %>): <strong><%= inr(subtotal) %></strong>
 </div>
+<% unless settings.free_delivery_for?(subtotal) %>
+  <div class="small text-muted">+ <%= inr(cart.delivery_fee) %> delivery</div>
+<% end %>
 
 <% if savings.positive? %>
   <div class="text-success small mt-1">You save <%= inr(savings) %> on this order</div>
 <% end %>
 
-<%= link_to "Proceed to Buy", new_order_path, class: "btn btn-amazon w-100 rounded-pill mt-3" %>
+<% if problem %>
+  <div class="alert alert-warning small mt-3 mb-0" role="status"><%= problem %></div>
+<% else %>
+  <%= link_to "Proceed to Buy", new_order_path, class: "btn btn-amazon w-100 rounded-pill mt-3" %>
+<% end %>
 
 <div class="small text-muted mt-2"><i class="bi bi-cash-coin"></i> Pay with Cash on Delivery</div>

@@ -26,7 +26,7 @@
             <% else %>
               <div class="stock-out small">Out of stock</div>
             <% end %>
-            <div class="small text-muted">Eligible for FREE delivery · Cash on Delivery</div>
+            <div class="small text-muted"><%= delivery_promise %> · Cash on Delivery</div>
 
             <% if product.discounted? %>
               <div class="small mt-1">

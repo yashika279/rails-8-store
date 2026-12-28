@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_111917) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_113821) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -126,6 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_111917) do
     t.datetime "cancelled_at"
     t.string "cancel_reason"
     t.text "admin_note"
+    t.decimal "delivery_fee", precision: 10, scale: 2, default: "0.0", null: false
     t.index ["created_at"], name: "index_orders_on_created_at"
     t.index ["status"], name: "index_orders_on_status"
     t.index ["user_id"], name: "index_orders_on_user_id"
@@ -207,6 +208,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_111917) do
     t.string "user_agent"
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "store_settings", force: :cascade do |t|
+    t.string "support_email"
+    t.string "support_phone"
+    t.text "business_address"
+    t.decimal "delivery_fee", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "free_delivery_threshold", precision: 10, scale: 2
+    t.integer "delivery_days", default: 4, null: false
+    t.decimal "min_order_amount", precision: 10, scale: 2
+    t.boolean "accepting_orders", default: true, null: false
+    t.string "closed_message"
+    t.string "announcement"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "subscribers", force: :cascade do |t|

@@ -19,8 +19,18 @@
       <h6>Let Us Help You</h6>
       <%= link_to "Your Cart", cart_path %>
       <span>Cash on Delivery available</span>
-      <span>Free delivery on every order</span>
+      <span><%= store_settings.always_free_delivery? ? "Free delivery on every order" : delivery_promise %></span>
     </div>
+    <% if store_settings.support_email || store_settings.support_phone || store_settings.business_address.present? %>
+      <div>
+        <h6>Contact Us</h6>
+        <%= mail_to store_settings.support_email if store_settings.support_email %>
+        <%= link_to store_settings.support_phone, "tel:#{store_settings.support_phone}" if store_settings.support_phone %>
+        <% if store_settings.business_address.present? %>
+          <span class="footer-address"><%= simple_format(store_settings.business_address, {}, wrapper_tag: "span") %></span>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
   <div class="footer-bottom">

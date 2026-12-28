@@ -40,7 +40,7 @@
     </div>
 
     <% if product.in_stock? %>
-      <div class="delivery-line">FREE delivery <strong><%= estimated_delivery_date %></strong></div>
+      <div class="delivery-line"><%= store_settings.always_free_delivery? ? "FREE delivery" : "Get it by" %> <strong><%= estimated_delivery_date %></strong></div>
       <% if product.inventory_count <= 5 %>
         <div class="stock-low">Only <%= product.inventory_count %> left in stock – order soon.</div>
       <% end %>

@@ -1,0 +1,98 @@
+<% content_for :title, "Settings" %>
+
+<div class="admin-page-header">
+  <h1>Settings</h1>
+  <p class="text-body-secondary mb-0">How <%= store_name %> works for your customers.</p>
+</div>
+
+<%= form_with model: @settings, url: admin_settings_path, method: :patch, class: "admin-settings" do |form| %>
+  <% if @settings.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <strong>Please fix <%= @settings.errors.count == 1 ? "this" : "these" %>:</strong>
+      <ul class="mb-0">
+        <% @settings.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="d-flex flex-column gap-3">
+    <section class="admin-panel" id="orders-settings">
+      <h2>Taking orders</h2>
+      <div class="form-check form-switch mb-2">
+        <%= form.check_box :accepting_orders, class: "form-check-input", role: "switch" %>
+        <%= form.label :accepting_orders, "Accept new orders", class: "form-check-label" %>
+      </div>
+      <div class="form-text mb-3">Turn off to pause the store, e.g. for a holiday. Customers can still browse and add to cart, but not check out.</div>
+      <%= form.label :closed_message, "Message while paused", class: "form-label" %>
+      <%= form.text_field :closed_message, class: "form-control", maxlength: 200,
+                          placeholder: "We're on a break until 5 January. See you soon!" %>
+
+      <div class="row g-3 mt-1">
+        <div class="col-sm-6">
+          <%= form.label :min_order_amount, "Minimum order (₹)", class: "form-label" %>
+          <%= form.number_field :min_order_amount, class: "form-control", min: 0, step: 0.01, placeholder: "No minimum" %>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="delivery-settings">
+      <h2>Delivery</h2>
+      <div class="row g-3">
+        <div class="col-sm-4">
+          <%= form.label :delivery_fee, "Delivery fee (₹)", class: "form-label" %>
+          <%= form.number_field :delivery_fee, class: "form-control", min: 0, step: 0.01, required: true %>
+          <div class="form-text">0 for free delivery on every order.</div>
+        </div>
+        <div class="col-sm-4">
+          <%= form.label :free_delivery_threshold, "Free delivery over (₹)", class: "form-label" %>
+          <%= form.number_field :free_delivery_threshold, class: "form-control", min: 0, step: 0.01, placeholder: "Never" %>
+          <div class="form-text">Orders at or above this amount ship free.</div>
+        </div>
+        <div class="col-sm-4">
+          <%= form.label :delivery_days, "Delivery time (days)", class: "form-label" %>
+          <%= form.number_field :delivery_days, class: "form-control", min: 0, max: 60, required: true %>
+          <div class="form-text">Used for the “Arrives by” date.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Announcement</h2>
+      <%= form.label :announcement, "Banner at the top of every page", class: "form-label" %>
+      <%= form.text_field :announcement, class: "form-control", maxlength: 200,
+                          placeholder: "Diwali sale: 20% off everything this week" %>
+      <div class="form-text">Leave empty for no banner.</div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Contact details</h2>
+      <p class="small text-body-secondary">Shown in the shop's footer.</p>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <%= form.label :support_email, "Support email", class: "form-label" %>
+          <%= form.email_field :support_email, class: "form-control" %>
+        </div>
+        <div class="col-sm-6">
+          <%= form.label :support_phone, "Support phone", class: "form-label" %>
+          <%= form.telephone_field :support_phone, class: "form-control", maxlength: 20 %>
+        </div>
+        <div class="col-12">
+          <%= form.label :business_address, "Business address", class: "form-label" %>
+          <%= form.text_area :business_address, class: "form-control", rows: 3, maxlength: 500 %>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>Store name and integrations</h2>
+      <p class="text-body-secondary mb-0">
+        Your store is called <strong><%= store_name %></strong>. The name, web address and integrations
+        (email, payments) are managed by the platform team. Ask them to change these.
+      </p>
+    </section>
+
+    <div>
+      <%= form.submit "Save settings", class: "btn btn-primary btn-lg" %>
+    </div>
+  </div>
+<% end %>

@@ -14,6 +14,7 @@ class OrdersController < ApplicationController
       redirect_to cart_path, alert: "Your cart is empty."
       return
     end
+    return if checkout_blocked?(@cart)
 
     redirect_to new_address_path, alert: "Please add a delivery address first." if @addresses.empty?
   end
@@ -24,6 +25,8 @@ class OrdersController < ApplicationController
       redirect_to cart_path, alert: "Your cart is empty."
       return
     end
+
+    return if checkout_blocked?(cart)
 
     address = current_user.addresses.find_by(id: params[:address_id])
 
@@ -48,12 +51,20 @@ class OrdersController < ApplicationController
 
   class StockUnavailable < StandardError; end
 
+  # Store paused or below the minimum order: back to the cart with the reason.
+  def checkout_blocked?(cart)
+    problem = StoreSetting.current.checkout_problem(cart.total_amount)
+    redirect_to cart_path, alert: problem if problem
+    problem.present?
+  end
+
   def place_order!(cart, address)
     order = nil
 
     ActiveRecord::Base.transaction do
       order = current_user.orders.create!(
-        total_amount: cart.total_amount,
+        total_amount: cart.grand_total,
+        delivery_fee: cart.delivery_fee,
         status: :confirmed,
         payment_method: "cod",
         shipping_name: address.full_name,

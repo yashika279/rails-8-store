@@ -66,7 +66,7 @@
         <h2>Review items and delivery</h2>
       </div>
 
-      <div class="delivery-line mb-2">Arriving <strong><%= estimated_delivery_date %></strong> · FREE Delivery</div>
+      <div class="delivery-line mb-2">Arriving <strong><%= estimated_delivery_date %></strong> · <%= @cart.delivery_fee.zero? ? "FREE Delivery" : "Delivery #{inr(@cart.delivery_fee)}" %></div>
 
       <% items.each do |item| %>
         <div class="checkout-item">
@@ -94,7 +94,7 @@
         Place your order
       </button>
       <p class="small text-muted text-center mt-2 mb-0">
-        By placing your order, you agree to pay <%= inr(@cart.total_amount) %> in cash on delivery.
+        By placing your order, you agree to pay <%= inr(@cart.grand_total) %> in cash on delivery.
       </p>
       <hr>
 
@@ -104,11 +104,11 @@
         <% if savings.positive? %>
           <dt>Discount:</dt><dd class="text-success">−<%= inr(savings) %></dd>
         <% end %>
-        <dt>Delivery:</dt><dd class="text-success">FREE</dd>
+        <dt>Delivery:</dt><dd class="<%= "text-success" if @cart.delivery_fee.zero? %>"><%= delivery_fee_label(@cart.delivery_fee) %></dd>
       </dl>
       <hr>
       <dl class="summary-rows summary-total">
-        <dt>Order Total:</dt><dd><%= inr(@cart.total_amount) %></dd>
+        <dt>Order Total:</dt><dd><%= inr(@cart.grand_total) %></dd>
       </dl>
       <% if savings.positive? %>
         <div class="savings-box">Your Savings: <%= inr(savings) %> (<%= (savings / mrp_total * 100).round %>%)</div>

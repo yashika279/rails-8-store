@@ -69,7 +69,7 @@
 
     <div class="pdp-perks">
       <div><i class="bi bi-cash-coin"></i><span>Cash on Delivery</span></div>
-      <div><i class="bi bi-truck"></i><span>Free Delivery</span></div>
+      <div><i class="bi bi-truck"></i><span><%= delivery_promise %></span></div>
       <div><i class="bi bi-shield-check"></i><span>Secure transaction</span></div>
     </div>
 
@@ -115,7 +115,7 @@
     <%= price_tag(@product.discounted_price, size: :md) %>
 
     <% if @product.in_stock? %>
-      <div class="delivery-line mt-2">FREE delivery <strong><%= estimated_delivery_date %></strong></div>
+      <div class="delivery-line mt-2"><%= delivery_promise %> · Arrives <strong><%= estimated_delivery_date %></strong></div>
       <% if delivery_address = (current_user.addresses.find_by(default: true) || current_user.addresses.first if authenticated?) %>
         <div class="small mt-1">
           <i class="bi bi-geo-alt"></i>

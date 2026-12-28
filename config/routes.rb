@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   # The store owner's admin area (admins of this store only)
   namespace :admin do
     root "dashboard#show"
+    resource :settings, only: %i[ show update ]
     resources :products, except: :show
     resources :customers, only: %i[ index show update ] do
       member do

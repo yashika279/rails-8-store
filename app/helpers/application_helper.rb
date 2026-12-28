@@ -1,7 +1,4 @@
 module ApplicationHelper
-  # Days added to today for the "Get it by" estimate shown on product and checkout pages.
-  DELIVERY_ESTIMATE_DAYS = 4
-
   # The current tenant's store name (mailers run outside a request, so they
   # may have no tenant yet).
   def store_name
@@ -39,8 +36,29 @@ module ApplicationHelper
                                 aria: { label: "#{rating} out of 5 stars" })
   end
 
-  def estimated_delivery_date
-    (Date.current + DELIVERY_ESTIMATE_DAYS).strftime("%A, %-d %B")
+  def store_settings
+    StoreSetting.current
+  end
+
+  # "Get it by" date from the store's delivery time (today, or from an order's date).
+  def estimated_delivery_date(from = Date.current)
+    store_settings.estimated_delivery_date(from).strftime("%A, %-d %B")
+  end
+
+  # "FREE delivery" / "FREE delivery over ₹499" / "Delivery ₹40", for product pages.
+  def delivery_promise
+    settings = store_settings
+    if settings.always_free_delivery?
+      "FREE delivery"
+    elsif settings.free_delivery_threshold
+      "FREE delivery over #{inr(settings.free_delivery_threshold)}"
+    else
+      "Delivery #{inr(settings.delivery_fee)}"
+    end
+  end
+
+  def delivery_fee_label(fee)
+    fee.to_d.zero? ? "FREE" : inr(fee)
   end
 
   def nav_cart_count

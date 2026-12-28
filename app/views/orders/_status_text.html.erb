@@ -1,6 +1,6 @@
 <% case order.status %>
 <% when "pending", "confirmed" %>
-  <i class="bi bi-check2-circle"></i> Order confirmed · Arriving by <%= (order.created_at.to_date + ApplicationHelper::DELIVERY_ESTIMATE_DAYS).strftime("%A, %-d %B") %>
+  <i class="bi bi-check2-circle"></i> Order confirmed · Arriving by <%= estimated_delivery_date(order.created_at) %>
 <% when "shipped" %>
   <i class="bi bi-truck"></i> Shipped · On the way
   <% if order.tracking_number.present? %>

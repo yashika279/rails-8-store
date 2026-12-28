@@ -11,6 +11,15 @@ class Cart < ApplicationRecord
     end
   end
 
+  def delivery_fee
+    StoreSetting.current.delivery_fee_for(total_amount)
+  end
+
+  # What the customer pays: items plus delivery.
+  def grand_total
+    total_amount + delivery_fee
+  end
+
   def empty?
     cart_items.empty?
   end
