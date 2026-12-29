@@ -1,0 +1,57 @@
+<% content_for :title, "Join the #{store_name} team" %>
+
+<div class="auth-page">
+  <%= link_to root_path, class: "auth-logo" do %><span class="logo-text"><%= store_name %></span><% end %>
+
+  <div class="auth-box" id="staff-invitation">
+    <h1>Join the team</h1>
+    <p class="small">
+      <%= @invitation.invited_by.name.presence || "The store owner" %> invited <strong><%= @invitation.email_address %></strong>
+      to help run <%= store_name %>.
+    </p>
+
+    <% if @user.persisted? %>
+      <% if @user.blocked? %>
+        <div class="alert alert-warning small mb-0">This account is blocked. Ask the store owner for help.</div>
+      <% elsif authenticated? && Current.user == @user %>
+        <%= button_to "Join as staff", accept_staff_invitation_path(params[:token]), class: "btn btn-amazon w-100" %>
+      <% elsif authenticated? %>
+        <div class="alert alert-warning small">
+          You're signed in as <%= Current.user.email_address %>. Sign out, then sign in as <%= @invitation.email_address %> to accept.
+        </div>
+        <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-light border w-100" %>
+      <% else %>
+        <p class="small">You already have an account here. Sign in to accept.</p>
+        <%= link_to "Sign in", new_session_path(email_address: @invitation.email_address), class: "btn btn-amazon w-100" %>
+      <% end %>
+    <% else %>
+      <% if @user.errors.any? %>
+        <div class="alert alert-danger small py-2">
+          <ul class="mb-0 ps-3">
+            <% @user.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+          </ul>
+        </div>
+      <% end %>
+      <p class="small">Set a password to create your account.</p>
+      <%= form_with model: @user, url: accept_staff_invitation_path(params[:token]) do |form| %>
+        <div class="mb-3">
+          <%= form.label :name, "Your name", class: "form-label fw-semibold small" %>
+          <%= form.text_field :name, autocomplete: "name", class: "form-control" %>
+        </div>
+        <div class="mb-3">
+          <%= label_tag :email, "Email", class: "form-label fw-semibold small" %>
+          <%= email_field_tag :email, @invitation.email_address, disabled: true, autocomplete: "username", class: "form-control" %>
+        </div>
+        <div class="mb-3">
+          <%= form.label :password, class: "form-label fw-semibold small" %>
+          <%= form.password_field :password, required: true, maxlength: 72, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <div class="mb-3">
+          <%= form.label :password_confirmation, "Re-enter password", class: "form-label fw-semibold small" %>
+          <%= form.password_field :password_confirmation, required: true, maxlength: 72, autocomplete: "new-password", class: "form-control" %>
+        </div>
+        <%= form.submit "Create account and join", class: "btn btn-amazon w-100" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

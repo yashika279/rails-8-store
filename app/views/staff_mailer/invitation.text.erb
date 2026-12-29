@@ -1,0 +1,8 @@
+Hi<%= " #{@invitation.name}" if @invitation.name %>,
+
+<%= @invitation.invited_by.name.presence || @invitation.invited_by.email_address %> has invited you to join the staff of <%= @store_name %>.
+As staff you can manage products, orders, customers and the store's settings.
+
+Accept the invitation: <%= @url %>
+
+This link works for <%= StaffInvitation::VALID_FOR.inspect %>. If you weren't expecting it, you can ignore this email.
