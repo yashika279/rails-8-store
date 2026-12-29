@@ -1,0 +1,11 @@
+<% content_for :title, "Invitation not found" %>
+
+<div class="auth-page">
+  <%= link_to root_path, class: "auth-logo" do %><span class="logo-text"><%= store_name %></span><% end %>
+
+  <div class="auth-box">
+    <h1>This invitation link doesn't work</h1>
+    <p class="small mb-0">It may have expired (links last <%= StaffInvitation::VALID_FOR.inspect %>), been used already, or been cancelled.
+      Ask the store owner to send you a new one.</p>
+  </div>
+</div>

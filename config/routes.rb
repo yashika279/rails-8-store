@@ -22,6 +22,10 @@ Rails.application.routes.draw do
   namespace :admin do
     root "dashboard#show"
     resource :settings, only: %i[ show update ]
+    resources :staff_members, path: "staff", only: %i[ index destroy ]
+    resources :staff_invitations, only: %i[ create destroy ] do
+      post :resend, on: :member
+    end
     resources :products, except: :show
     resources :customers, only: %i[ index show update ] do
       member do
@@ -35,6 +39,10 @@ Rails.application.routes.draw do
     end
   end
   get "/search", to: "products#search"
+
+  resources :staff_invitations, path: "invitations", param: :token, only: :show do
+    post :accept, on: :member
+  end
 
   resource :profile, only: [ :show, :edit, :update ]
 

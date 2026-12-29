@@ -1,0 +1,84 @@
+<% content_for :title, "Staff" %>
+
+<div class="admin-page-header">
+  <h1>Staff</h1>
+  <p class="text-body-secondary mb-0">People who can use this admin area. They can manage products, orders, customers and settings.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-8 d-flex flex-column gap-3">
+    <section class="admin-panel" id="team">
+      <h2>Team (<%= @staff.size %>)</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Name</th><th>Last signed in</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            <% @staff.each do |member| %>
+              <tr id="<%= dom_id(member) %>">
+                <td>
+                  <span class="fw-semibold"><%= member.name.presence || member.email_address %></span>
+                  <% if member.store_owner? %><span class="badge text-bg-dark ms-1">Owner</span><% end %>
+                  <% if member == current_user %><span class="badge text-bg-light border ms-1">You</span><% end %>
+                  <div class="small text-body-secondary"><%= member.email_address %></div>
+                </td>
+                <td class="small text-body-secondary text-nowrap">
+                  <%= @last_seen[member.id] ? "#{time_ago_in_words(@last_seen[member.id])} ago" : "—" %>
+                </td>
+                <td class="text-end">
+                  <% unless member == current_user || member.store_owner? || @staff.size <= 1 %>
+                    <%= button_to "Remove", admin_staff_member_path(member), method: :delete,
+                                  class: "btn btn-sm btn-outline-danger",
+                                  data: { turbo_confirm: "Remove staff access for #{member.name.presence || member.email_address}? Their account stays, but they won't be able to open the admin area." } %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-panel" id="pending-invitations">
+      <h2>Pending invitations</h2>
+      <% if @invitations.any? %>
+        <ul class="list-unstyled mb-0 admin-list">
+          <% @invitations.each do |invitation| %>
+            <li id="<%= dom_id(invitation) %>">
+              <div>
+                <%= invitation.name ? "#{invitation.name} · " : "" %><%= invitation.email_address %>
+                <div class="small text-body-secondary">
+                  Sent <%= time_ago_in_words(invitation.updated_at) %> ago by <%= invitation.invited_by.name.presence || invitation.invited_by.email_address %>
+                  <% if invitation.updated_at < StaffInvitation::VALID_FOR.ago %>· <span class="text-danger">link expired</span><% end %>
+                </div>
+              </div>
+              <div class="d-flex gap-1">
+                <%= button_to "Resend", resend_admin_staff_invitation_path(invitation), class: "btn btn-sm btn-outline-dark" %>
+                <%= button_to "Cancel", admin_staff_invitation_path(invitation), method: :delete, class: "btn btn-sm btn-outline-danger" %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-body-secondary mb-0">None.</p>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="col-xl-4">
+    <section class="admin-panel">
+      <h2>Invite someone</h2>
+      <%= form_with model: [ :admin, @invitation ] do |form| %>
+        <div class="mb-3">
+          <%= form.label :email_address, "Email", class: "form-label" %>
+          <%= form.email_field :email_address, class: "form-control", required: true %>
+        </div>
+        <div class="mb-3">
+          <%= form.label :name, "Name (optional)", class: "form-label" %>
+          <%= form.text_field :name, class: "form-control", maxlength: 100 %>
+        </div>
+        <%= form.submit "Send invitation", class: "btn btn-primary w-100" %>
+        <div class="form-text">They get an email with a link that works for <%= StaffInvitation::VALID_FOR.inspect %>. If they already shop here, their account becomes a staff account.</div>
+      <% end %>
+    </section>
+  </div>
+</div>

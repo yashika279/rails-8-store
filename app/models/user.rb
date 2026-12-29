@@ -17,6 +17,8 @@ class User < ApplicationRecord
 
   after_commit :create_default_cart, on: :create
 
+  scope :staff, -> { with_role(:admin) }
+
   # Shoppers: everyone who isn't store staff.
   scope :customers, -> { where.not(id: with_role(:admin).select(:id)) }
   scope :blocked, -> { where.not(blocked_at: nil) }
@@ -31,6 +33,15 @@ class User < ApplicationRecord
       update!(blocked_at: Time.current)
       sessions.destroy_all
     end
+  end
+
+  def staff?
+    has_role?(:admin)
+  end
+
+  # The store owner (from the platform) always keeps their access.
+  def store_owner?
+    Current.tenant.present? && email_address == Current.tenant.owner_email.to_s.strip.downcase
   end
 
   def unblock!

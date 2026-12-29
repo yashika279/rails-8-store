@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_113821) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_122850) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -210,6 +210,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_113821) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "staff_invitations", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.string "name"
+    t.bigint "invited_by_id", null: false
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_staff_invitations_on_email_address", unique: true, where: "(accepted_at IS NULL)"
+    t.index ["invited_by_id"], name: "index_staff_invitations_on_invited_by_id"
+  end
+
   create_table "store_settings", force: :cascade do |t|
     t.string "support_email"
     t.string "support_phone"
@@ -286,6 +297,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_113821) do
   add_foreign_key "products", "categories"
   add_foreign_key "reviews", "products"
   add_foreign_key "sessions", "users"
+  add_foreign_key "staff_invitations", "users", column: "invited_by_id"
   add_foreign_key "subscribers", "products"
   add_foreign_key "wishlists", "products"
   add_foreign_key "wishlists", "users"
