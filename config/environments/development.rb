@@ -31,8 +31,12 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # Really send through each store's SendGrid account: SENDGRID_DELIVERY=on bin/dev
+  # (stores whose integration is in test mode use SendGrid's sandbox and deliver nothing).
+  config.x.sendgrid_delivery = ENV["SENDGRID_DELIVERY"] == "on"
+
+  # Don't care if the mailer can't send, unless really sending.
+  config.action_mailer.raise_delivery_errors = config.x.sendgrid_delivery
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false

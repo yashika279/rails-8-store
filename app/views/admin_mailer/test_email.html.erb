@@ -1,0 +1,6 @@
+<p>Hi<%= " #{@user.name}" if @user.name.present? %>,</p>
+
+<p>This is a test email from <strong><%= @store_name %></strong>. If you're reading it, your store's emails are working:
+customers will get their order confirmations and delivery updates.</p>
+
+<p>Sent <%= l(Time.current, format: :long) %>.</p>
