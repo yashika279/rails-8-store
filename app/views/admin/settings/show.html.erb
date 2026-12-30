@@ -83,16 +83,58 @@
       </div>
     </section>
 
-    <section class="admin-panel">
-      <h2>Store name and integrations</h2>
-      <p class="text-body-secondary mb-0">
-        Your store is called <strong><%= store_name %></strong>. The name, web address and integrations
-        (email, payments) are managed by the platform team. Ask them to change these.
-      </p>
-    </section>
-
     <div>
       <%= form.submit "Save settings", class: "btn btn-primary btn-lg" %>
     </div>
   </div>
 <% end %>
+
+<div class="admin-settings d-flex flex-column gap-3 mt-4">
+  <section class="admin-panel" id="email-settings">
+    <h2>Emails to customers</h2>
+    <% if @sendgrid.nil? %>
+      <p class="mb-2"><span class="badge text-bg-danger">Not set up</span></p>
+      <p class="text-body-secondary mb-0">
+        Order confirmations, delivery updates and password resets aren't being delivered.
+        Ask the platform team to connect SendGrid for your store.
+      </p>
+    <% else %>
+      <p class="mb-2">
+        <% if @sendgrid.test_mode? %>
+          <span class="badge text-bg-warning">Test mode</span>
+        <% else %>
+          <span class="badge text-bg-success">Sending</span>
+        <% end %>
+        <span class="ms-1">Sent through SendGrid as <strong><%= store_name %> &lt;<%= @sendgrid.setting(:from_email) %>&gt;</strong></span>
+      </p>
+      <p class="small text-body-secondary">
+        <% if @sendgrid.test_mode? %>
+          SendGrid checks each email but doesn't deliver it. The platform team switches this off when your store goes live.
+        <% end %>
+        Customers' replies go to
+        <% if @settings.support_email.present? %>
+          <strong><%= @settings.support_email %></strong>, your support email.
+        <% else %>
+          the sender address. Add a support email above to get them yourself.
+        <% end %>
+      </p>
+      <% if @sending_enabled %>
+        <%= button_to "Send a test email to #{Current.user.email_address}", test_email_admin_settings_path,
+                      class: "btn btn-outline-secondary" %>
+      <% else %>
+        <p class="small text-body-secondary mb-0">
+          Emails aren't really sent from this copy of the store. To send them, start it with
+          <code>SENDGRID_DELIVERY=on</code>.
+        </p>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="admin-panel">
+    <h2>Store name and integrations</h2>
+    <p class="text-body-secondary mb-0">
+      Your store is called <strong><%= store_name %></strong>. The name, web address and integrations
+      (email, payments) are managed by the platform team. Ask them to change these.
+    </p>
+  </section>
+</div>

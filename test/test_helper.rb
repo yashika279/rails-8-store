@@ -3,6 +3,7 @@ require_relative "../config/environment"
 require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/platform_test_helper"
+require_relative "test_helpers/stub_helper"
 
 module ActiveSupport
   class TestCase
@@ -13,6 +14,7 @@ module ActiveSupport
     fixtures :all
 
     include PlatformTestHelper
+    include StubHelper
 
     # Add more helper methods to be used by all tests here...
   end

@@ -21,7 +21,9 @@ Rails.application.routes.draw do
   # The store owner's admin area (admins of this store only)
   namespace :admin do
     root "dashboard#show"
-    resource :settings, only: %i[ show update ]
+    resource :settings, only: %i[ show update ] do
+      post :test_email
+    end
     resources :staff_members, path: "staff", only: %i[ index destroy ]
     resources :staff_invitations, only: %i[ create destroy ] do
       post :resend, on: :member

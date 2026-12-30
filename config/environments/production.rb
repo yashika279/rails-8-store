@@ -64,6 +64,9 @@ Rails.application.configure do
     protocol: "https"
   }
 
+  # Each store's emails go out through its own SendGrid account (ApplicationMailer).
+  config.x.sendgrid_delivery = true
+
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {
   #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
